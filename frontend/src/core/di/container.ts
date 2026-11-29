@@ -20,6 +20,7 @@ import { ListAgentsUseCase } from '@/features/admin-agents/domain/usecases/list-
 import { GatewayCollectDataSource } from '@/features/collect-payment/data/datasources/gateway-collect-datasource';
 import { GatewayCollectRepository } from '@/features/collect-payment/data/repositories/gateway-collect-repository';
 import { GetPaymentStatusUseCase, RequestPaymentUseCase } from '@/features/collect-payment/domain/usecases/collect-usecases';
+// DEMO-CONSOLE-IMPORTS (each slice appends its imports ABOVE this line)
 
 /** Composition root: the only place that knows concrete implementations. */
 export interface Container {
@@ -38,6 +39,7 @@ export interface Container {
   readonly listAgents: ListAgentsUseCase;
   readonly requestPayment: RequestPaymentUseCase;
   readonly getPaymentStatus: GetPaymentStatusUseCase;
+  // DEMO-CONSOLE-INTERFACE (each slice appends its members ABOVE this line)
 }
 
 export function createContainer(fetchImpl?: typeof fetch): Container {
@@ -48,6 +50,7 @@ export function createContainer(fetchImpl?: typeof fetch): Container {
   const oversight = new GatewayOversightRepository(new GatewayOversightDataSource(http));
   const agents = new GatewayAgentsRepository(new GatewayAgentsDataSource(http));
   const collect = new GatewayCollectRepository(new GatewayCollectDataSource(http));
+  // DEMO-CONSOLE-REPOS (each slice appends its repository ABOVE this line)
   return {
     http,
     authRepository,
@@ -64,6 +67,7 @@ export function createContainer(fetchImpl?: typeof fetch): Container {
     listAgents: new ListAgentsUseCase(agents),
     requestPayment: new RequestPaymentUseCase(collect),
     getPaymentStatus: new GetPaymentStatusUseCase(collect),
+    // DEMO-CONSOLE-INSTANCES (each slice appends its use cases ABOVE this line)
   };
 }
 
