@@ -4,8 +4,9 @@ import { Receipt, ReceiptEyebrow, ReceiptRow, ReceiptRule } from '@/shared/prese
 import type { Payout } from '../../domain/entities/ledger';
 import { PayoutsEmptyState } from '../payouts-empty-state';
 import { PAYOUT_STATUS_LABEL } from './balance-slip';
+import { formatNairobi } from '@/shared/domain/format-time';
 
-const when = (ms: number) => new Date(ms).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
+const when = (ms: number) => formatNairobi(ms);
 
 /** Payout history as M-Pesa receipts, newest first. Only PAID carries the Cleared seal and receipt code. */
 export function PayoutHistory({ payouts }: { payouts: readonly Payout[] }) {

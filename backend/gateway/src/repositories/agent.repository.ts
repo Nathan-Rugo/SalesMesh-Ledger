@@ -126,16 +126,34 @@ export interface AgentDirectoryRow {
   disabled: boolean;
   /** The agent's ACTIVE payout destination, else the in-flight one; null when none. */
   payout: { status: string; msisdn: string } | null;
+  /** Demo console (4a): trust, outlet and activity. Every escrow of the agent counts, whatever its status. */
+  trustRating: number | null;
+  scoredTxnCount: number;
+  outlet: { code: string; region: string } | null;
+  lastActivityAt: Date | null;
+  escrowHeld: number;
+  escrowQuarantined: number;
+  lifetimeCommission: number;
 }
 
 /** Every SALES_AGENT (the schema is single-merchant), by agent code. Activated = PIN set past the one-time PIN. */
 export async function listAgentDirectory(db: Db): Promise<AgentDirectoryRow[]> {
   const { rows } = await db.query(
     `SELECT a.agent_code, u.full_name, u.phone_number, u.disabled_at IS NOT NULL AS disabled,
-            COALESCE(NOT c.must_change, FALSE) AS activated, d.status AS dest_status, d.msisdn AS dest_msisdn
+            COALESCE(NOT c.must_change, FALSE) AS activated, d.status AS dest_status, d.msisdn AS dest_msisdn,
+            a.agent_trust_rating::float8 AS trust_rating, a.scored_txn_count, o.outlet_code, o.region,
+            s.last_activity_at, s.escrow_held, s.escrow_quarantined, s.lifetime_commission
        FROM sales_agents a
        JOIN users u ON u.user_id = a.user_id AND u.role = 'SALES_AGENT'
        LEFT JOIN user_credentials c ON c.user_id = u.user_id
+       LEFT JOIN retail_outlets o ON o.outlet_id = a.outlet_id
+       LEFT JOIN LATERAL (
+         SELECT max(t.timestamp) AS last_activity_at,
+                (count(e.escrow_id) FILTER (WHERE e.escrow_status = 'HELD'))::int AS escrow_held,
+                (count(e.escrow_id) FILTER (WHERE e.escrow_status = 'QUARANTINED'))::int AS escrow_quarantined,
+                COALESCE(sum(e.gross_commission), 0)::float8 AS lifetime_commission
+           FROM transactions t LEFT JOIN escrow_accounts e ON e.transaction_id = t.transaction_id
+          WHERE t.agent_id = a.agent_id) s ON TRUE
        LEFT JOIN LATERAL (
          SELECT status, msisdn FROM payout_destinations
           WHERE agent_id = a.agent_id AND status IN ('ACTIVE', 'PENDING_VERIFICATION', 'COOLING_OFF')
@@ -149,5 +167,12 @@ export async function listAgentDirectory(db: Db): Promise<AgentDirectoryRow[]> {
     activated: r.activated,
     disabled: r.disabled,
     payout: r.dest_status ? { status: r.dest_status, msisdn: r.dest_msisdn } : null,
+    trustRating: r.trust_rating == null ? null : Number(r.trust_rating),
+    scoredTxnCount: Number(r.scored_txn_count ?? 0),
+    outlet: r.outlet_code ? { code: r.outlet_code, region: r.region } : null,
+    lastActivityAt: r.last_activity_at ? new Date(r.last_activity_at) : null,
+    escrowHeld: Number(r.escrow_held ?? 0),
+    escrowQuarantined: Number(r.escrow_quarantined ?? 0),
+    lifetimeCommission: Number(r.lifetime_commission ?? 0),
   }));
 }

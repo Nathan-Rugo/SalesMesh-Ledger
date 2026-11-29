@@ -47,7 +47,7 @@ export function SHAPWaterfallCard({ item }: { item: FrozenItem }) {
       <figcaption id={`shap-${item.id}`} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="text-[15px] font-semibold text-ink">What pushed the risk score</span>
         <span className="font-mono text-[13px] text-ink-muted tabular-nums">
-          {item.risk?.xgbProb != null ? `score ${item.risk.xgbProb.toFixed(2)} · ` : ''}model {item.risk?.modelVersion}
+          {item.risk?.xgbProb != null ? `risk ${Math.round(item.risk.xgbProb * 100)}% · ` : ''}model {item.risk?.modelVersion}
         </span>
       </figcaption>
       <ol className="flex flex-col gap-3">

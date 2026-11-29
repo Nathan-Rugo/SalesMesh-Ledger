@@ -23,6 +23,8 @@ export interface RequestOptions {
   readonly accept?: readonly number[];
   /** Extra request headers, e.g. `Idempotency-Key` (kept on the post-refresh retry). */
   readonly headers?: Readonly<Record<string, string>>;
+  /** Read a non-JSON success body (a CSV export) as text; error bodies are still JSON. Send `Accept` via `headers`. */
+  readonly text?: boolean;
 }
 
 export type HttpErrorListener = (error: AppError, path: string) => void;
@@ -113,6 +115,8 @@ export class HttpClient {
       } catch {
         body = null;
       }
+    } else if (opts.text && response.ok) {
+      body = await response.text().catch(() => null);
     }
     return ok({ status: response.status, headers: response.headers, body });
   }

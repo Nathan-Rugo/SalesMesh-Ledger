@@ -59,11 +59,14 @@ describeDb('admin agents directory (real Postgres)', () => {
 
     const r = await get(admin.token);
     expect(r.status).toBe(200);
+    // The original fields stay exactly as they were; the demo console added trust, outlet, activity and escrow totals.
     expect(r.body.agents).toEqual([
-      { agent_code: 'AG0001', full_name: 'Test Agent', msisdn: '2547******44', activated: true, disabled: false, payout: { status: 'ACTIVE', msisdn: '2547******44' } },
+      expect.objectContaining({ agent_code: 'AG0001', full_name: 'Test Agent', msisdn: '2547******44', activated: true, disabled: false, payout: { status: 'ACTIVE', msisdn: '2547******44' } }),
       expect.objectContaining({ agent_code: 'AG0002', activated: false, disabled: false, payout: null }),
-      { agent_code: 'AG0003', full_name: 'Test Agent', msisdn: '2547******55', activated: false, disabled: true, payout: null },
+      expect.objectContaining({ agent_code: 'AG0003', full_name: 'Test Agent', msisdn: '2547******55', activated: false, disabled: true, payout: null }),
     ]);
+    // New agents start at 0.5 with no activity, no frozen commission and an outlet.
+    expect(r.body.agents[0]).toMatchObject({ trust_rating: 0.5, scored_txn_count: 0, last_activity_at: null, escrow: { held: 0, quarantined: 0 }, lifetime_commission: 0, outlet: { region: 'Nairobi' } });
     expect(JSON.stringify(r.body)).not.toMatch(/254711223344|254722334455/);
   });
 
