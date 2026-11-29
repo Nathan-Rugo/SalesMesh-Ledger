@@ -59,3 +59,48 @@ describe('agents directory', () => {
     await screen.findByText('Your agents will be listed here');
   });
 });
+
+describe('agents directory search, sort and totals', () => {
+  const three = () =>
+    gateway(() =>
+      json(200, {
+        agents: [
+          agentView({ agent_code: 'AG300', full_name: 'Zawadi Njeri', activated: false, payout: null }),
+          agentView({ agent_code: 'AG100', full_name: 'Wanjiku Mwangi' }),
+          agentView({ agent_code: 'AG200', full_name: 'Otieno Odhiambo', disabled: true }),
+        ],
+      })
+    );
+  const names = () => screen.getAllByRole('listitem').map((li) => li.textContent ?? '');
+
+  it('totals at the top, and active agents first by default', async () => {
+    renderApp(<AgentsView />, three().fetch);
+    expect(await screen.findByText('Agents')).toBeInTheDocument();
+    expect(screen.getByText('Active', { selector: 'dt' }).nextSibling).toHaveTextContent('1');
+    expect(screen.getByText('Not activated', { selector: 'dt' }).nextSibling).toHaveTextContent('1');
+    expect(screen.getByText('No payout line yet', { selector: 'dt' }).nextSibling).toHaveTextContent('1');
+    expect(names()[0]).toContain('Wanjiku Mwangi');
+    expect(names()[2]).toContain('Otieno Odhiambo');
+  });
+
+  it('searches by name or code and says when nothing matches', async () => {
+    renderApp(<AgentsView />, three().fetch);
+    await screen.findByText('Agents');
+    fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'ag200' } });
+    expect(names()).toHaveLength(1);
+    expect(names()[0]).toContain('Otieno Odhiambo');
+    fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'nobody' } });
+    expect(screen.getByText(/No agent matches/)).toBeInTheDocument();
+  });
+
+  it('filters by status and sorts by agent code', async () => {
+    renderApp(<AgentsView />, three().fetch);
+    await screen.findByText('Agents');
+    fireEvent.change(screen.getByLabelText('Show'), { target: { value: 'pending' } });
+    expect(names()).toHaveLength(1);
+    expect(names()[0]).toContain('Zawadi Njeri');
+    fireEvent.change(screen.getByLabelText('Show'), { target: { value: 'all' } });
+    fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'code' } });
+    expect(names().map((n) => n.slice(0, 5))).toEqual(['AG100', 'AG200', 'AG300']);
+  });
+});
