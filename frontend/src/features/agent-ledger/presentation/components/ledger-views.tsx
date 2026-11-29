@@ -5,6 +5,7 @@ import { errorMessage, type AppError } from '@/core/domain/app-error';
 import { Button } from '@/shared/presentation/ui/button';
 import { Icon } from '@/shared/presentation/ui/icon';
 import { ReceiptEmpty } from '@/shared/presentation/ui/receipt';
+import { DashboardProfileCard } from '@/features/agent-profile/presentation/components/profile-card';
 import type { LedgerSnapshot } from '../../domain/entities/ledger';
 import { CommissionLifecycle } from '../commission-lifecycle';
 import { useLedger, type LedgerState } from '../state/use-ledger';
@@ -62,21 +63,25 @@ function LedgerFrame({ ledger, children }: { ledger: LedgerState; children: (s: 
 export function AgentDashboard() {
   const ledger = useLedger();
   return (
-    <LedgerFrame ledger={ledger}>
-      {(s, offline) => {
-        const fresh = s.balance.cents === 0 && s.accruals.length === 0 && s.payouts.length === 0;
-        return (
-          <>
-            <BalanceSlip snapshot={s}>
-              <PayoutButton snapshot={s} offline={offline} onChanged={ledger.refresh} />
-            </BalanceSlip>
-            {!s.destination || s.destinationChanging ? <PayoutLineCard snapshot={s} offline={offline} onChanged={ledger.refresh} /> : null}
-            {s.accruals.length > 0 ? <AccrualTimeline accruals={s.accruals} pendingCount={s.pendingCount} /> : null}
-            {fresh ? <CommissionLifecycle /> : null}
-          </>
-        );
-      }}
-    </LedgerFrame>
+    <div className="flex flex-col gap-8">
+      {/* Fetches on its own and renders nothing until (and unless) /agents/me answers: the ledger below never waits for it. */}
+      <DashboardProfileCard />
+      <LedgerFrame ledger={ledger}>
+        {(s, offline) => {
+          const fresh = s.balance.cents === 0 && s.accruals.length === 0 && s.payouts.length === 0;
+          return (
+            <>
+              <BalanceSlip snapshot={s}>
+                <PayoutButton snapshot={s} offline={offline} onChanged={ledger.refresh} />
+              </BalanceSlip>
+              {!s.destination || s.destinationChanging ? <PayoutLineCard snapshot={s} offline={offline} onChanged={ledger.refresh} /> : null}
+              {s.accruals.length > 0 ? <AccrualTimeline accruals={s.accruals} pendingCount={s.pendingCount} /> : null}
+              {fresh ? <CommissionLifecycle /> : null}
+            </>
+          );
+        }}
+      </LedgerFrame>
+    </div>
   );
 }
 

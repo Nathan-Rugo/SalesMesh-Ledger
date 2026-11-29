@@ -20,6 +20,16 @@ import { ListAgentsUseCase } from '@/features/admin-agents/domain/usecases/list-
 import { GatewayCollectDataSource } from '@/features/collect-payment/data/datasources/gateway-collect-datasource';
 import { GatewayCollectRepository } from '@/features/collect-payment/data/repositories/gateway-collect-repository';
 import { GetPaymentStatusUseCase, RequestPaymentUseCase } from '@/features/collect-payment/domain/usecases/collect-usecases';
+import { GatewayAgentProfileDataSource } from '@/features/agent-profile/data/datasources/gateway-agent-profile-datasource';
+import { GatewayAgentProfileRepository } from '@/features/agent-profile/data/repositories/gateway-agent-profile-repository';
+import { ExportStatementUseCase, GetAgentProfileUseCase } from '@/features/agent-profile/domain/usecases/agent-profile-usecases';
+import { GatewaySystemDataSource } from '@/features/system-info/data/datasources/gateway-system-datasource';
+import { GatewaySystemRepository } from '@/features/system-info/data/repositories/gateway-system-repository';
+import { GetSystemInfoUseCase } from '@/features/system-info/domain/usecases/get-system-info';
+import { GatewayAdminConsoleDataSource } from '@/features/admin-console/data/datasources/gateway-admin-console-datasource';
+import { GatewayAdminConsoleRepository } from '@/features/admin-console/data/repositories/gateway-admin-console-repository';
+import { ExportDecisionsUseCase, GetOverviewUseCase, ListDecisionsUseCase } from '@/features/admin-console/domain/usecases/admin-console-usecases';
+import { GetAgentDetailUseCase } from '@/features/admin-agents/domain/usecases/get-agent-detail';
 // DEMO-CONSOLE-IMPORTS (each slice appends its imports ABOVE this line)
 
 /** Composition root: the only place that knows concrete implementations. */
@@ -39,6 +49,13 @@ export interface Container {
   readonly listAgents: ListAgentsUseCase;
   readonly requestPayment: RequestPaymentUseCase;
   readonly getPaymentStatus: GetPaymentStatusUseCase;
+  readonly getAgentProfile: GetAgentProfileUseCase;
+  readonly exportStatement: ExportStatementUseCase;
+  readonly getSystemInfo: GetSystemInfoUseCase;
+  readonly getOverview: GetOverviewUseCase;
+  readonly listDecisions: ListDecisionsUseCase;
+  readonly exportDecisions: ExportDecisionsUseCase;
+  readonly getAgentDetail: GetAgentDetailUseCase;
   // DEMO-CONSOLE-INTERFACE (each slice appends its members ABOVE this line)
 }
 
@@ -50,6 +67,9 @@ export function createContainer(fetchImpl?: typeof fetch): Container {
   const oversight = new GatewayOversightRepository(new GatewayOversightDataSource(http));
   const agents = new GatewayAgentsRepository(new GatewayAgentsDataSource(http));
   const collect = new GatewayCollectRepository(new GatewayCollectDataSource(http));
+  const agentProfile = new GatewayAgentProfileRepository(new GatewayAgentProfileDataSource(http));
+  const system = new GatewaySystemRepository(new GatewaySystemDataSource(http));
+  const adminConsole = new GatewayAdminConsoleRepository(new GatewayAdminConsoleDataSource(http));
   // DEMO-CONSOLE-REPOS (each slice appends its repository ABOVE this line)
   return {
     http,
@@ -67,6 +87,13 @@ export function createContainer(fetchImpl?: typeof fetch): Container {
     listAgents: new ListAgentsUseCase(agents),
     requestPayment: new RequestPaymentUseCase(collect),
     getPaymentStatus: new GetPaymentStatusUseCase(collect),
+    getAgentProfile: new GetAgentProfileUseCase(agentProfile),
+    exportStatement: new ExportStatementUseCase(agentProfile),
+    getSystemInfo: new GetSystemInfoUseCase(system),
+    getOverview: new GetOverviewUseCase(adminConsole),
+    listDecisions: new ListDecisionsUseCase(adminConsole),
+    exportDecisions: new ExportDecisionsUseCase(adminConsole),
+    getAgentDetail: new GetAgentDetailUseCase(agents),
     // DEMO-CONSOLE-INSTANCES (each slice appends its use cases ABOVE this line)
   };
 }

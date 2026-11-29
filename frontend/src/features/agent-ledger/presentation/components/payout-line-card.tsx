@@ -9,8 +9,9 @@ import { Button } from '@/shared/presentation/ui/button';
 import { Receipt, ReceiptEyebrow, ReceiptRule } from '@/shared/presentation/ui/receipt';
 import type { LedgerSnapshot, PayoutLine } from '../../domain/entities/ledger';
 import { PinConfirm } from './pin-confirm';
+import { formatNairobi } from '@/shared/domain/format-time';
 
-const when = (ms: number) => new Date(ms).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
+const when = (ms: number) => formatNairobi(ms);
 
 /**
  * "Verify my M-Pesa line": registers the agent's login phone as the payout line (the gateway sends

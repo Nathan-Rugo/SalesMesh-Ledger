@@ -14,6 +14,16 @@ export interface DirectoryAgent {
   readonly activated: boolean;
   readonly disabled: boolean;
   readonly payout: AgentPayout | null;
+  // Demo console (4a). Optional: a gateway that does not send them leaves them undefined; read them with `?? null`.
+  /** Outcome-based rating, 0 to 1. */
+  readonly trustRating?: number | null;
+  readonly scoredTxnCount?: number;
+  readonly outlet?: { readonly code: string; readonly region: string } | null;
+  /** ISO time of the agent's latest transaction. */
+  readonly lastActivityAt?: string | null;
+  readonly escrow?: { readonly held: number; readonly quarantined: number };
+  /** Gross commission over every escrow of the agent, in integer cents. */
+  readonly lifetimeCommissionCents?: number;
 }
 
 // ---- Directory search, order and totals (pure) ----

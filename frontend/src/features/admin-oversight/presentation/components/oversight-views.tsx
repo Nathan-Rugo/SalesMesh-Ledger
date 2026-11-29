@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
 import { errorMessage } from '@/core/domain/app-error';
+import { OverviewPanel } from '@/features/admin-console/presentation/components/overview-panel';
 import { useNow } from '@/features/agent-ledger/presentation/state/use-ledger';
 import { buttonClasses, Button } from '@/shared/presentation/ui/button';
 import { Icon } from '@/shared/presentation/ui/icon';
@@ -130,34 +131,45 @@ function Glance({ queue: q }: { queue: OversightQueue }) {
 export function OversightSummary() {
   const queue = useQueue();
   return (
-    <QueueFrame queue={queue}>
-      {(q) =>
-        isEmpty(q) ? (
-          <AdminEmptyState />
-        ) : (
-          <>
-            <Receipt className="flex flex-col gap-4">
-              <ReceiptEyebrow>Waiting for a decision</ReceiptEyebrow>
-              <p className="text-[2.5rem] leading-none font-bold tracking-tight text-ink tabular-nums">{q.totals.escrows + q.totals.payouts}</p>
-              <ReceiptRule className="my-0" />
-              <dl>
-                <ReceiptRow label="Frozen commission">{q.totals.escrows}</ReceiptRow>
-                <ReceiptRow label={`Overdue (over ${q.slaHours.escrow} h)`}>
-                  <span className={q.overdue.escrows ? 'font-semibold text-danger' : undefined}>{q.overdue.escrows}</span>
-                </ReceiptRow>
-                <ReceiptRow label="Unconfirmed payouts">{q.totals.payouts}</ReceiptRow>
-                <ReceiptRow label={`Overdue (over ${q.slaHours.payout} h)`}>
-                  <span className={q.overdue.payouts ? 'font-semibold text-danger' : undefined}>{q.overdue.payouts}</span>
-                </ReceiptRow>
-              </dl>
-              <Link href="/admin/queue" className={buttonClasses('primary', true)}>
-                Open the risk queue
-              </Link>
-            </Receipt>
-            <Glance queue={q} />
-          </>
-        )
-      }
-    </QueueFrame>
+    <div className="flex flex-col gap-8">
+      <OverviewPanel />
+      <QueueFrame queue={queue}>
+        {(q) =>
+          isEmpty(q) ? (
+            <AdminEmptyState />
+          ) : (
+            <>
+              <Receipt className="flex flex-col gap-4">
+                <ReceiptEyebrow>Waiting for a decision</ReceiptEyebrow>
+                <p className="text-[2.5rem] leading-none font-bold tracking-tight text-ink tabular-nums">{q.totals.escrows + q.totals.payouts}</p>
+                <ReceiptRule className="my-0" />
+                <dl>
+                  <ReceiptRow label="Frozen commission">{q.totals.escrows}</ReceiptRow>
+                  <ReceiptRow label={`Overdue (over ${q.slaHours.escrow} h)`}>
+                    <span className={q.overdue.escrows ? 'font-semibold text-danger' : undefined}>{q.overdue.escrows}</span>
+                  </ReceiptRow>
+                  <ReceiptRow label="Unconfirmed payouts">{q.totals.payouts}</ReceiptRow>
+                  <ReceiptRow label={`Overdue (over ${q.slaHours.payout} h)`}>
+                    <span className={q.overdue.payouts ? 'font-semibold text-danger' : undefined}>{q.overdue.payouts}</span>
+                  </ReceiptRow>
+                </dl>
+                <Link href="/admin/queue" className={buttonClasses('primary', true)}>
+                  Open the risk queue
+                </Link>
+              </Receipt>
+              <Glance queue={q} />
+            </>
+          )
+        }
+      </QueueFrame>
+      <nav aria-label="More on this system" className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold">
+        <Link href="/admin/decisions" className="text-link underline-offset-4 hover:underline">
+          Decision log
+        </Link>
+        <Link href="/admin/system" className="text-link underline-offset-4 hover:underline">
+          System and model
+        </Link>
+      </nav>
+    </div>
   );
 }
