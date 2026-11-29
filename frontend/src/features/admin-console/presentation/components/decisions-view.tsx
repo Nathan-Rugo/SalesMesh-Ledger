@@ -19,6 +19,7 @@ import {
   isAgentCode,
   layerLabel,
   parseAgentCode,
+  percent,
   score,
   type DecisionEntry,
   type DecisionFilter,
@@ -77,7 +78,7 @@ function DecisionRow({ e }: { e: DecisionEntry }) {
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
         <Fact label="Decided by">{layerLabel(e)}</Fact>
         <Fact label="Isolation score">{score(e.isoScore)}</Fact>
-        <Fact label="XGBoost probability">{score(e.xgbProb)}</Fact>
+        <Fact label="Fraud probability">{percent(e.xgbProb)}</Fact>
         <Fact label="Model">{e.modelVersion}</Fact>
       </dl>
       {e.reason ? <p className="text-[14px] break-words text-ink-muted">{e.reason}</p> : null}

@@ -89,6 +89,9 @@ export const hasFilter = (f: DecisionFilter): boolean => f.decision !== 'all' ||
 
 export const score = (v: number | null): string => (v === null ? 'n/a' : v.toFixed(2));
 
+/** A probability as a percentage: 0.956 reads "96%". */
+export const percent = (v: number | null): string => (v === null ? 'n/a' : `${Math.round(v * 100)}%`);
+
 export function layerLabel(e: Pick<DecisionEntry, 'layer' | 'failSafe'>): string {
   if (e.layer === 1) return 'Layer 1 (Isolation Forest)';
   if (e.layer === 2) return 'Layer 2 (XGBoost)';

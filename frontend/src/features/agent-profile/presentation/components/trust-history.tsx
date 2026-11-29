@@ -27,7 +27,7 @@ export function TrustHistory({ trust }: { trust: AgentTrust }) {
               </div>
               <p className="shrink-0 text-right font-mono text-[15px] text-ink tabular-nums">
                 {signedDelta(e.delta)}
-                <span className="block text-sm text-ink-muted">now {e.newRating.toFixed(2)}</span>
+                <span className="block text-sm text-ink-muted">now {Math.round(e.newRating * 100)}%</span>
               </p>
             </li>
           ))}

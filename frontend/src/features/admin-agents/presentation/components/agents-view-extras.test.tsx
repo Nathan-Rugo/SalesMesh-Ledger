@@ -22,7 +22,7 @@ describe('agents directory: trust, outlet, last activity and the link to the det
     const rows = await screen.findAllByRole('listitem');
     const rowOf = (code: string) => within(rows.find((r) => r.textContent?.includes(code))!);
     const a = rowOf('AG042');
-    expect(a.getByRole('meter', { name: 'Trust rating' })).toHaveAttribute('aria-valuetext', '0.50, building');
+    expect(a.getByRole('meter', { name: 'Trust rating' })).toHaveAttribute('aria-valuetext', '50%, building');
     expect(a.getByText('Building')).toBeInTheDocument();
     expect(a.getByText('OUT-NBI-01 (Nairobi)')).toBeInTheDocument();
     expect(a.getByText(`Last activity ${formatNairobi('2026-11-29T20:00:00.000Z')}`)).toBeInTheDocument();

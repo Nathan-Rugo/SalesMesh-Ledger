@@ -42,16 +42,16 @@ describe('agent detail', () => {
     const trust = within(await screen.findByRole('region', { name: 'Trust' }));
     const meter = trust.getByRole('meter', { name: 'Trust rating' });
     expect(meter).toHaveAttribute('aria-valuenow', '0.1');
-    expect(meter).toHaveAttribute('aria-valuetext', '0.10, low');
+    expect(meter).toHaveAttribute('aria-valuetext', '10%, low');
     expect(trust.getByText('Low')).toBeInTheDocument();
     const rows = within(trust.getByRole('list', { name: 'Trust history' })).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
     expect(within(rows[0]!).getByText('Adjusted by an operator')).toBeInTheDocument();
-    expect(within(rows[0]!).getByText('-0.400')).toBeInTheDocument();
+    expect(within(rows[0]!).getByText('-40 pts')).toBeInTheDocument();
     expect(within(rows[0]!).getByText('demo: low-trust scenario')).toBeInTheDocument();
     expect(within(rows[0]!).getByText(formatNairobi('2026-11-29T21:00:00.000Z'))).toBeInTheDocument();
     expect(within(rows[1]!).getByText('A held payment matured with no problems')).toBeInTheDocument();
-    expect(within(rows[1]!).getByText('+0.025')).toBeInTheDocument();
+    expect(within(rows[1]!).getByText('+2.5 pts')).toBeInTheDocument();
     // 20:00 UTC on 29 Nov is 23:00 on 29 Nov in Nairobi; the earlier event 21:00 UTC is already 30 Nov there.
     expect(within(rows[1]!).getByText('29 Nov 2026, 23:00')).toBeInTheDocument();
   });

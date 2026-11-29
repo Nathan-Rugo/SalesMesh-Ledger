@@ -45,7 +45,7 @@ describe('decision log', () => {
     expect(row.getByText('Quarantine')).toBeInTheDocument();
     expect(row.getByText('Layer 2 (XGBoost)')).toBeInTheDocument();
     expect(row.getByText('0.62')).toBeInTheDocument();
-    expect(row.getByText('1.00')).toBeInTheDocument();
+    expect(row.getByText('100%')).toBeInTheDocument();
     expect(row.getByText('v1.1.0')).toBeInTheDocument();
     expect(row.getByText(/Layer 2 calibrated probability/)).toBeInTheDocument();
     expect(row.getByText('Quarantined')).toBeInTheDocument();

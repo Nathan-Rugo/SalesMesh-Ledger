@@ -31,7 +31,7 @@ describe('/admin overview', () => {
     expect(tile('Transactions today')).toHaveTextContent('KES 12.00');
     expect(tile('Transactions, 7 days')).toHaveTextContent('20');
     expect(tile('Transactions, 7 days')).toHaveTextContent('KES 200.50');
-    expect(tile('Average risk (7 days)')).toHaveTextContent('0.41');
+    expect(tile('Average risk (7 days)')).toHaveTextContent('41%');
     expect(tile('Held in escrow')).toHaveTextContent('KES 3.00');
     expect(tile('Quarantined value')).toHaveTextContent('KES 6.50');
     expect(screen.getByText('3 commissions')).toBeInTheDocument();

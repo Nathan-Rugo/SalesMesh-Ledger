@@ -66,8 +66,12 @@ const CAUSES: Record<string, string> = {
 };
 export const causeText = (cause: string): string => CAUSES[cause] ?? 'Your trust rating changed';
 
-/** "+0.03" / "−0.40": signed, two decimals, a real minus sign. */
-export const signedDelta = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(2)}`;
+/** A rating change in percentage points with a real minus sign: "+2.5 pts", "−40 pts". */
+export function signedDelta(n: number): string {
+  const points = Math.round(Math.abs(n) * 1000) / 10;
+  const text = Number.isInteger(points) ? String(points) : points.toFixed(1);
+  return n > 0 ? `+${text} pts` : n < 0 ? `−${text} pts` : '0 pts';
+}
 
 /**
  * Why a quarantined payment is held, addressed to the agent (the admin wording lives in

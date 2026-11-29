@@ -13,7 +13,7 @@ function Tile({ label, children, note }: { label: string; children: React.ReactN
   );
 }
 
-const score = (p: number | null) => (p === null ? 'n/a' : p.toFixed(2));
+const score = (p: number | null) => (p === null ? 'n/a' : `${Math.round(p * 100)}%`);
 
 /**
  * The totals of the commission waiting for a decision. `total` is the uncapped count from the gateway;
@@ -32,7 +32,7 @@ export function QueueKpis({ stats, total, className }: { stats: QueueStats; tota
       <Tile label="Overdue">
         <span className={stats.overdue ? 'text-danger' : undefined}>{stats.overdue}</span>
       </Tile>
-      <Tile label="Average risk score" note="0 is routine, 1 is near-certain">
+      <Tile label="Average risk score" note="Higher means riskier">
         {score(stats.avgRisk)}
       </Tile>
     </dl>

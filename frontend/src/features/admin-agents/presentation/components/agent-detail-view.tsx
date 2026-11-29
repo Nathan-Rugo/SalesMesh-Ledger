@@ -75,7 +75,7 @@ function Trust({ d }: { d: AgentDetail }) {
       </dl>
       <h3 className="mt-4 mb-1 text-[13px] font-semibold text-ink-muted">Rating history, newest first</h3>
       {history.length === 0 ? (
-        <p className="text-[15px] text-ink-muted">No rating changes yet. A new agent starts at 0.50 and earns trust as held payments mature with no problems.</p>
+        <p className="text-[15px] text-ink-muted">No rating changes yet. A new agent starts at 50% and earns trust as held payments mature with no problems.</p>
       ) : (
         <ul aria-label="Trust history" className="divide-y divide-line">
           {history.map((e, i) => (

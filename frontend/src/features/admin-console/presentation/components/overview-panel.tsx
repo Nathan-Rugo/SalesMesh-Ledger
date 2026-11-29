@@ -6,7 +6,7 @@ import { formatNairobi } from '@/shared/domain/format-time';
 import { Button } from '@/shared/presentation/ui/button';
 import { Icon } from '@/shared/presentation/ui/icon';
 import { Money } from '@/shared/presentation/ui/money';
-import { busiestDay, score, type DayDecisions, type Overview } from '../../domain/entities/admin-console';
+import { busiestDay, percent, type DayDecisions, type Overview } from '../../domain/entities/admin-console';
 import { useOverview } from '../state/use-overview';
 
 function Tile({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
@@ -90,8 +90,8 @@ function Figures({ o }: { o: Overview }) {
             <Money cents={o.transactions.window.cents} className="text-[15px]" />
           </span>
         </Tile>
-        <Tile label="Average risk (7 days)" note="0 is routine, 1 is near-certain">
-          {score(o.avgRisk)}
+        <Tile label="Average risk (7 days)" note="Higher means riskier">
+          {percent(o.avgRisk)}
         </Tile>
         <Tile label="Held in escrow" note={plural(o.escrow.held.count, 'commission', 'commissions')}>
           <Money cents={o.escrow.held.cents} className="text-[1.6rem]" />

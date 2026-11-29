@@ -9,7 +9,8 @@ export const trustBand = (rating: number): TrustBand => (rating < 0.4 ? 'low' : 
 /** 0 to 100, for a bar width; out-of-range input is clamped. */
 export const trustPercent = (rating: number): number => Math.round(Math.min(1, Math.max(0, rating)) * 100);
 
-export const formatRating = (rating: number): string => rating.toFixed(2);
+/** A rating as a percentage: 0.613 reads "61%". */
+export const formatRating = (rating: number): string => `${trustPercent(rating)}%`;
 
 const CAUSE_LABEL: Record<string, string> = {
   HOLD_MATURED_CLEAN: 'A held payment matured with no problems',
@@ -21,8 +22,9 @@ const CAUSE_LABEL: Record<string, string> = {
 /** Plain-language cause of a rating change; an unknown cause is still shown, never hidden. */
 export const trustCauseLabel = (cause: string): string => CAUSE_LABEL[cause] ?? 'Other change';
 
-/** "+0.025", "-0.400", "0.000": always signed so a rise and a fall cannot be confused. */
+/** A rating change in percentage points, always signed so a rise and a fall cannot be confused: "+2.5 pts", "-40 pts", "0 pts". */
 export function signedDelta(delta: number): string {
-  const s = Math.abs(delta).toFixed(3);
-  return delta > 0 ? `+${s}` : delta < 0 ? `-${s}` : s;
+  const points = Math.round(Math.abs(delta) * 1000) / 10;
+  const text = Number.isInteger(points) ? String(points) : points.toFixed(1);
+  return delta > 0 ? `+${text} pts` : delta < 0 ? `-${text} pts` : '0 pts';
 }

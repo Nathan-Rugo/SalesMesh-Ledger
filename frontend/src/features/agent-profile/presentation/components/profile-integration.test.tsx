@@ -71,11 +71,11 @@ describe('account panel trust history', () => {
     const rows = list.getAllByRole('listitem').map((li) => li.textContent);
     expect(rows[0]).toContain('A held payment cleared with no problem');
     expect(rows[0]).toContain('28 Nov 2026, 12:00'); // 09:00 UTC
-    expect(rows[0]).toContain('+0.03');
+    expect(rows[0]).toContain('+2.5 pts');
     expect(rows[1]).toContain('A payment failed a security check');
-    expect(rows[1]).toContain('−0.15');
+    expect(rows[1]).toContain('−15 pts');
     expect(rows[2]).toContain('Your administrator adjusted the rating');
-    expect(rows[2]).toContain('−0.40');
+    expect(rows[2]).toContain('−40 pts');
     expect(rows[3]).toContain('A payment was confirmed on the M-Pesa statement');
     expect(rows[4]).toContain('Your trust rating changed');
     expect(document.body.textContent).not.toContain('demo: low-trust scenario'); // operator notes never reach the agent

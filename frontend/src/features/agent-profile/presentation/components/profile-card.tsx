@@ -14,7 +14,7 @@ export function TrustMeter({ rating, className }: { rating: number; className?: 
     <div className={cn('flex flex-col gap-1.5', className)}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[15px] font-semibold text-ink">{trustLabel(rating)}</span>
-        <span className="font-mono text-[15px] text-ink tabular-nums">{rating.toFixed(2)}</span>
+        <span className="font-mono text-[15px] text-ink tabular-nums">{pct}%</span>
       </div>
       <div
         role="meter"

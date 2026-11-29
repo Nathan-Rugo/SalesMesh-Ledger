@@ -17,13 +17,13 @@ describe('trust rating words', () => {
 
   it('the bar width is a whole percent, clamped to 0..100', () => {
     expect([trustPercent(0.5), trustPercent(0.025), trustPercent(-1), trustPercent(7)]).toEqual([50, 3, 0, 100]);
-    expect(formatRating(0.5)).toBe('0.50');
+    expect([formatRating(0.5), formatRating(0.613), formatRating(0.1)]).toEqual(['50%', '61%', '10%']);
   });
 });
 
 describe('trust history wording', () => {
   it('the delta always carries a sign', () => {
-    expect([signedDelta(0.025), signedDelta(-0.4), signedDelta(0)]).toEqual(['+0.025', '-0.400', '0.000']);
+    expect([signedDelta(0.025), signedDelta(-0.4), signedDelta(0)]).toEqual(['+2.5 pts', '-40 pts', '0 pts']);
   });
 
   it('causes read in plain language; an unknown cause is still shown', () => {
