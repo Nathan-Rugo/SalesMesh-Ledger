@@ -37,7 +37,6 @@ export interface ModelCard {
   shap_units: string | null;
 }
 
-const THRESHOLD_KEYS = ['quarantine_isolation_threshold', 'quarantine_xgb_threshold', 'filter_isolation_threshold', 'review_xgb_threshold'] as const;
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 
