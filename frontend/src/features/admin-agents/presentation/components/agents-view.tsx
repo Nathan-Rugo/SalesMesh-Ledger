@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { errorMessage } from '@/core/domain/app-error';
 import { queueStats } from '@/features/admin-oversight/domain/entities/oversight';
 import { AgentsEmptyState } from '@/features/admin-oversight/presentation/agents-empty-state';
 import { useQueue } from '@/features/admin-oversight/presentation/state/use-queue';
+import { formatNairobi } from '@/shared/domain/format-time';
 import { Button } from '@/shared/presentation/ui/button';
 import { Money } from '@/shared/presentation/ui/money';
 import { Receipt, ReceiptEmpty } from '@/shared/presentation/ui/receipt';
@@ -19,6 +21,8 @@ import {
   type FrozenTotals,
 } from '../../domain/entities/agent';
 import { useAgents } from '../state/use-agents';
+import { Badge } from './tone-badge';
+import { TrustMeter } from './trust-meter';
 
 const PAYOUT_LABEL: Record<string, string> = { ACTIVE: 'Active', PENDING_VERIFICATION: 'Verifying', COOLING_OFF: 'Cooling off' };
 
@@ -31,27 +35,29 @@ const STATUS_FILTERS: readonly { key: AgentStatusFilter; label: string }[] = [
   { key: 'no-payout', label: 'No payout line yet' },
 ];
 
-// Literal class strings so Tailwind's scanner emits them.
-const TONES = {
-  ok: 'border-escrow-clear-border bg-escrow-clear-bg text-escrow-clear-ink',
-  wait: 'border-escrow-hold-border bg-escrow-hold-bg text-escrow-hold-ink',
-  off: 'border-escrow-quarantined-border bg-escrow-quarantined-bg text-escrow-quarantined-ink',
-};
-
-function Badge({ tone, children }: { tone: keyof typeof TONES; children: string }) {
-  return <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[13px] font-semibold whitespace-nowrap ${TONES[tone]}`}>{children}</span>;
-}
-
 function AgentRow({ a, frozen }: { a: DirectoryAgent; frozen: FrozenTotals | undefined }) {
   return (
     <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="font-semibold text-ink">
-          <span className="font-mono">{a.agentCode ?? 'No code'}</span> <span className="font-normal text-ink-muted">{a.name}</span>
+          {a.agentCode ? (
+            <Link href={`/admin/agents/${encodeURIComponent(a.agentCode)}`} className="rounded-sm hover:underline focus-visible:underline">
+              <span className="font-mono">{a.agentCode}</span> <span className="font-normal text-ink-muted">{a.name}</span>
+            </Link>
+          ) : (
+            <>
+              <span className="font-mono">No code</span> <span className="font-normal text-ink-muted">{a.name}</span>
+            </>
+          )}
         </p>
         <p className="text-[15px] text-ink-muted">
           <span className="font-mono tabular-nums">{a.msisdn}</span>
           {a.payout ? ` · Payout ${a.payout.msisdn} (${PAYOUT_LABEL[a.payout.status] ?? a.payout.status})` : ' · No payout number yet'}
+        </p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-muted">
+          {a.trustRating != null ? <TrustMeter rating={a.trustRating} /> : <span>No rating yet</span>}
+          <span>{a.outlet ? `${a.outlet.code} (${a.outlet.region})` : 'No outlet'}</span>
+          <span>{a.lastActivityAt ? `Last activity ${formatNairobi(a.lastActivityAt)}` : 'No activity yet'}</span>
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:justify-end">

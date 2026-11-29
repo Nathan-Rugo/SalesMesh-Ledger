@@ -8,10 +8,14 @@ import { agentNav } from '@/features/agent-ledger/presentation/agent-nav';
 import type { Role } from '@/features/auth/domain/entities/session';
 import { RoleGuard } from '@/features/auth/presentation/components/role-guard';
 import { SignOutButton } from '@/features/auth/presentation/components/sign-out-button';
+import { EnvironmentBanner } from '@/features/system-info/presentation/components/environment-banner';
 import type { NavItem } from '@/shared/presentation/nav';
 import { cn } from '@/shared/presentation/ui/cn';
 import { Icon } from '@/shared/presentation/ui/icon';
 import { Logo } from '@/shared/presentation/ui/logo';
+
+/** The merchant this deployment serves: shown under the logo so every screen reads as the company's own system. */
+const ORG_NAME = 'SalesMesh Distribution Ltd';
 
 const SHELLS: Record<'agent' | 'admin', { role: Role; nav: readonly NavItem[]; label: string }> = {
   agent: { role: 'SALES_AGENT', nav: agentNav, label: 'Agent' },
@@ -53,7 +57,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <nav aria-label="Main" className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-canvas px-3 py-5 md:flex">
           <div className="px-3 pb-6">
             <Logo />
-            <p className="mt-2 text-[13px] font-medium text-ink-muted">{shell.label}</p>
+            <p className="mt-3 text-[15px] leading-tight font-semibold text-ink">{ORG_NAME}</p>
+            <p className="mt-0.5 text-[13px] font-medium text-ink-muted">{shell.label}</p>
           </div>
           <ul className="flex flex-1 flex-col gap-1">
             {shell.nav.map((item) => (
@@ -84,6 +89,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </header>
 
         <div className="md:pl-60">
+          <EnvironmentBanner />
           <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:px-10 md:pt-10 md:pb-12">{children}</main>
         </div>
 

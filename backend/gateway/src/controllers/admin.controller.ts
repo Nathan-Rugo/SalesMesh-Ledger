@@ -3,7 +3,8 @@
  * @description /api/v1/admin (spec gh-11 part 3c, gh-14) — HTTP mapping only. Phones are always masked.
  *
  *   GET  /frozen-payouts             → 200 {sla, totals, overdue, total_available, escrows[], payouts[]} (overdue first, then oldest)
- *   GET  /agents                     -> 200 {agents:[{agent_code, full_name, msisdn (masked), activated, disabled, payout: {status, msisdn (masked)}|null}]}
+ *   GET  /agents                     -> 200 {agents:[{agent_code, full_name, msisdn (masked), activated, disabled, payout: {status, msisdn (masked)}|null,
+ *                                       trust_rating, scored_txn_count, outlet: {code, region}|null, last_activity_at, escrow: {held, quarantined}, lifetime_commission}]}
  *   POST /escrows/:id/release {pin, note}               → 200 {escrow} | 409 already_decided | security_hold | 404
  *   POST /escrows/:id/keep    {pin, note}               → 200 {escrow} | 409 already_decided | security_hold | 404
  *   POST /payouts/:id/resolve {pin, note, outcome: paid|failed, receipt?} → 200 {payout} | 409 not_unresolved | 404
@@ -48,6 +49,12 @@ export class AdminController {
         activated: a.activated,
         disabled: a.disabled,
         payout: a.payout && { status: a.payout.status, msisdn: maskMsisdn(a.payout.msisdn) },
+        trust_rating: a.trustRating,
+        scored_txn_count: a.scoredTxnCount,
+        outlet: a.outlet,
+        last_activity_at: a.lastActivityAt?.toISOString() ?? null,
+        escrow: { held: a.escrowHeld, quarantined: a.escrowQuarantined },
+        lifetime_commission: a.lifetimeCommission,
       })),
     });
   }

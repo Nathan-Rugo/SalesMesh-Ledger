@@ -269,7 +269,7 @@ describe('queue sorting, filtering and totals', () => {
   it('shows the frozen value, the average score and a sort control; the default puts the longest-waiting first', async () => {
     renderApp(<RiskQueueView />, gateway(pair()).gw.fetch);
     expect(await screen.findByText('Value frozen')).toBeInTheDocument();
-    expect(screen.getByText('Average risk score').nextSibling).toHaveTextContent('0.93');
+    expect(screen.getByText('Average risk score').nextSibling).toHaveTextContent('93%');
     expect(screen.getByText('Awaiting a decision').nextSibling).toHaveTextContent('2');
     expect(order()[0]).toContain('Wanjiku Mwangi');
     fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'amount' } });
