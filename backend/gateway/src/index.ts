@@ -48,6 +48,10 @@ import { createPaymentsRouter, stkEnabled } from './routes/payments.routes';
 import { createPayoutDestinationRouter } from './routes/payout_destination.routes';
 import { createPayoutRouter } from './routes/payout.routes';
 import { createAdminRouter } from './routes/admin.routes';
+import { createAgentSelfRouter } from './routes/agent_self.routes';
+import { createAdminConsoleRouter } from './routes/admin_console.routes';
+import { createSystemRouter } from './routes/system.routes';
+import { createAdminAgentsRouter } from './routes/admin_agents.routes';
 // DEMO-CONSOLE-IMPORTS (each slice appends its import ABOVE this line)
 import { metrics } from './services/metrics.service';
 import { payoutDestinationService, payoutsEnabled } from './services/payout_destination.service';
@@ -177,6 +181,10 @@ export function metricsTokenValid(given: string | undefined, expected: string | 
 const adminOnly = requireAuth(['MERCHANT_ADMIN']);
 // Frozen-payout queue (spec gh-11 part 3c): MERCHANT_ADMIN only, whatever PAYOUTS_ENABLED says.
 app.use('/api/v1/admin', createAdminRouter());
+app.use('/api/v1/agents', createAgentSelfRouter());
+app.use('/api/v1/admin', createAdminConsoleRouter());
+app.use('/api/v1/system', createSystemRouter());
+app.use('/api/v1/admin', createAdminAgentsRouter());
 // DEMO-CONSOLE-MOUNTS (each slice appends its app.use ABOVE this line)
 const detailsAuth = (req: Request, res: Response, next: NextFunction) =>
   metricsTokenValid(req.get('X-Metrics-Token')) ? next() : adminOnly(req, res, next);
