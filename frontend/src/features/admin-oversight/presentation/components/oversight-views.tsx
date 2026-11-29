@@ -1,16 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { errorMessage } from '@/core/domain/app-error';
 import { useNow } from '@/features/agent-ledger/presentation/state/use-ledger';
 import { buttonClasses, Button } from '@/shared/presentation/ui/button';
 import { Icon } from '@/shared/presentation/ui/icon';
 import { Receipt, ReceiptEmpty, ReceiptEyebrow, ReceiptRow, ReceiptRule } from '@/shared/presentation/ui/receipt';
-import type { OversightQueue } from '../../domain/entities/oversight';
+import { filterFrozen, NO_FILTER, queueStats, sortFrozen, type OversightQueue, type QueueFilter, type QueueSort } from '../../domain/entities/oversight';
 import { AdminEmptyState } from '../admin-empty-state';
 import { RiskQueueEmptyState } from '../risk-queue-empty-state';
 import { useQueue, type QueueState } from '../state/use-queue';
+import { QueueControls } from './queue-controls';
+import { QueueBreakdown, QueueKpis } from './queue-stats';
 import { RiskQueueTable, UnresolvedPayouts } from './risk-queue-table';
 
 function Skeleton() {
@@ -58,6 +60,8 @@ const isEmpty = (q: OversightQueue) => q.totals.escrows === 0 && q.totals.payout
 export function RiskQueueView() {
   const queue = useQueue();
   const now = useNow(true, 60_000);
+  const [sort, setSort] = useState<QueueSort>('urgency');
+  const [filter, setFilter] = useState<QueueFilter>(NO_FILTER);
   return (
     <QueueFrame queue={queue}>
       {(q, offline) =>
@@ -66,7 +70,7 @@ export function RiskQueueView() {
         ) : (
           <>
             {q.totals.escrows > 0 ? (
-              <RiskQueueTable items={q.escrows} now={now} slaHours={q.slaHours.escrow} total={q.totals.escrows} offline={offline} onChanged={queue.refresh} />
+              <FrozenList queue={q} sort={sort} onSort={setSort} filter={filter} onFilter={setFilter} now={now} offline={offline} onChanged={queue.refresh} />
             ) : null}
             {q.totals.payouts > 0 ? (
               <UnresolvedPayouts payouts={q.payouts} now={now} slaHours={q.slaHours.payout} total={q.totals.payouts} offline={offline} onChanged={queue.refresh} />
@@ -75,6 +79,50 @@ export function RiskQueueView() {
         )
       }
     </QueueFrame>
+  );
+}
+
+interface FrozenListProps {
+  queue: OversightQueue;
+  sort: QueueSort;
+  onSort: (s: QueueSort) => void;
+  filter: QueueFilter;
+  onFilter: (f: QueueFilter) => void;
+  now: number;
+  offline: boolean;
+  onChanged: () => Promise<void>;
+}
+
+/** The totals, the sort and filter controls, and the frozen cards in the chosen order. */
+function FrozenList({ queue: q, sort, onSort, filter, onFilter, now, offline, onChanged }: FrozenListProps) {
+  const stats = useMemo(() => queueStats(q.escrows), [q.escrows]);
+  // A filter whose reason or agent has since been decided falls back to "all" instead of an empty list.
+  const effective: QueueFilter = {
+    reason: stats.byReason.some((r) => r.reason === filter.reason) ? filter.reason : 'all',
+    agent: stats.byAgent.some((a) => a.key === filter.agent) ? filter.agent : 'all',
+  };
+  const items = useMemo(() => sortFrozen(filterFrozen(q.escrows, effective), sort), [q.escrows, effective.reason, effective.agent, sort]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <>
+      <QueueKpis stats={stats} total={q.totals.escrows} />
+      <QueueControls sort={sort} onSort={onSort} filter={effective} onFilter={onFilter} stats={stats} shown={items.length} total={q.escrows.length} />
+      <RiskQueueTable items={items} now={now} slaHours={q.slaHours.escrow} total={q.totals.escrows} offline={offline} onChanged={onChanged} />
+    </>
+  );
+}
+
+/** Value, average score and where the frozen commission comes from; the receipt above holds the counts. */
+function Glance({ queue: q }: { queue: OversightQueue }) {
+  const stats = useMemo(() => queueStats(q.escrows), [q.escrows]);
+  if (stats.count === 0) return null;
+  return (
+    <section aria-labelledby="glance" className="flex flex-col gap-4">
+      <h2 id="glance" className="text-lg font-bold tracking-[-0.01em] text-ink">
+        At a glance
+      </h2>
+      <QueueKpis stats={stats} total={q.totals.escrows} />
+      <QueueBreakdown stats={stats} />
+    </section>
   );
 }
 
@@ -87,24 +135,27 @@ export function OversightSummary() {
         isEmpty(q) ? (
           <AdminEmptyState />
         ) : (
-          <Receipt className="flex flex-col gap-4">
-            <ReceiptEyebrow>Waiting for a decision</ReceiptEyebrow>
-            <p className="text-[2.5rem] leading-none font-bold tracking-tight text-ink tabular-nums">{q.totals.escrows + q.totals.payouts}</p>
-            <ReceiptRule className="my-0" />
-            <dl>
-              <ReceiptRow label="Frozen commission">{q.totals.escrows}</ReceiptRow>
-              <ReceiptRow label={`Overdue (over ${q.slaHours.escrow} h)`}>
-                <span className={q.overdue.escrows ? 'font-semibold text-danger' : undefined}>{q.overdue.escrows}</span>
-              </ReceiptRow>
-              <ReceiptRow label="Unconfirmed payouts">{q.totals.payouts}</ReceiptRow>
-              <ReceiptRow label={`Overdue (over ${q.slaHours.payout} h)`}>
-                <span className={q.overdue.payouts ? 'font-semibold text-danger' : undefined}>{q.overdue.payouts}</span>
-              </ReceiptRow>
-            </dl>
-            <Link href="/admin/queue" className={buttonClasses('primary', true)}>
-              Open the risk queue
-            </Link>
-          </Receipt>
+          <>
+            <Receipt className="flex flex-col gap-4">
+              <ReceiptEyebrow>Waiting for a decision</ReceiptEyebrow>
+              <p className="text-[2.5rem] leading-none font-bold tracking-tight text-ink tabular-nums">{q.totals.escrows + q.totals.payouts}</p>
+              <ReceiptRule className="my-0" />
+              <dl>
+                <ReceiptRow label="Frozen commission">{q.totals.escrows}</ReceiptRow>
+                <ReceiptRow label={`Overdue (over ${q.slaHours.escrow} h)`}>
+                  <span className={q.overdue.escrows ? 'font-semibold text-danger' : undefined}>{q.overdue.escrows}</span>
+                </ReceiptRow>
+                <ReceiptRow label="Unconfirmed payouts">{q.totals.payouts}</ReceiptRow>
+                <ReceiptRow label={`Overdue (over ${q.slaHours.payout} h)`}>
+                  <span className={q.overdue.payouts ? 'font-semibold text-danger' : undefined}>{q.overdue.payouts}</span>
+                </ReceiptRow>
+              </dl>
+              <Link href="/admin/queue" className={buttonClasses('primary', true)}>
+                Open the risk queue
+              </Link>
+            </Receipt>
+            <Glance queue={q} />
+          </>
         )
       }
     </QueueFrame>
