@@ -254,3 +254,54 @@ describe('/admin summary', () => {
     expect(screen.getByRole('link', { name: 'Open the risk queue' })).toHaveAttribute('href', '/admin/queue');
   });
 });
+
+describe('queue sorting, filtering and totals', () => {
+  const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
+  const pair = () =>
+    queueBody({
+      escrows: [
+        frozenEscrowView({ escrow_id: 'e-1', agent_code: 'AG101', agent_name: 'Wanjiku Mwangi', amount: 100, quarantine_reason: 'model_decision', frozen_at: hoursAgo(90) }),
+        frozenEscrowView({ escrow_id: 'e-2', agent_code: 'AG102', agent_name: 'Otieno Odhiambo', amount: 900, quarantine_reason: 'trust_below_threshold', frozen_at: hoursAgo(80) }),
+      ],
+    });
+  const order = () => Array.from(screen.getByRole('list', { name: 'Frozen commission' }).children).map((li) => li.textContent ?? '');
+
+  it('shows the frozen value, the average score and a sort control; the default puts the longest-waiting first', async () => {
+    renderApp(<RiskQueueView />, gateway(pair()).gw.fetch);
+    expect(await screen.findByText('Value frozen')).toBeInTheDocument();
+    expect(screen.getByText('Average risk score').nextSibling).toHaveTextContent('0.93');
+    expect(screen.getByText('Awaiting a decision').nextSibling).toHaveTextContent('2');
+    expect(order()[0]).toContain('Wanjiku Mwangi');
+    fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'amount' } });
+    expect(order()[0]).toContain('Otieno Odhiambo');
+  });
+
+  it('filters by why it was frozen, says how many are shown, and clears', async () => {
+    renderApp(<RiskQueueView />, gateway(pair()).gw.fetch);
+    await screen.findByText('Value frozen');
+    fireEvent.change(screen.getByLabelText('Why frozen'), { target: { value: 'trust_below_threshold' } });
+    expect(order()).toHaveLength(1);
+    expect(order()[0]).toContain('Otieno Odhiambo');
+    expect(screen.getByText(/Showing 1 of 2 frozen commissions/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(order()).toHaveLength(2);
+  });
+
+  it('filters by agent', async () => {
+    renderApp(<RiskQueueView />, gateway(pair()).gw.fetch);
+    await screen.findByText('Value frozen');
+    fireEvent.change(screen.getByLabelText('Agent'), { target: { value: 'AG101' } });
+    expect(order()).toHaveLength(1);
+    expect(order()[0]).toContain('Wanjiku Mwangi');
+  });
+
+  it('the summary adds the totals, why commission was frozen and the agents with the most frozen value', async () => {
+    renderApp(<OversightSummary />, gateway(pair()).gw.fetch);
+    expect(await screen.findByText('At a glance')).toBeInTheDocument();
+    const why = within(screen.getByText('Why commission was frozen').closest('section')!);
+    expect(why.getByText('Flagged by the risk model')).toBeInTheDocument();
+    expect(why.getByText('Low agent trust')).toBeInTheDocument();
+    const agents = within(screen.getByText('Agents with the most frozen value').closest('section')!);
+    expect(within(agents.getAllByRole('listitem')[0]!).getByText('AG102')).toBeInTheDocument(); // KES 900 beats KES 100
+  });
+});
