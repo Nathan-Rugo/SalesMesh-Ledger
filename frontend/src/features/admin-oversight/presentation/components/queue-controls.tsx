@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/shared/presentation/ui/button';
+import { Card } from '@/shared/presentation/ui/card';
 import { NO_FILTER, QUEUE_SORTS, reasonLabel, type QueueFilter, type QueueSort, type QueueStats } from '../../domain/entities/oversight';
 
 const SELECT = 'min-h-11 w-full rounded-xl border border-line-strong bg-surface px-3 text-[15px] font-normal text-ink';
@@ -20,7 +21,7 @@ export interface QueueControlsProps {
 export function QueueControls({ sort, onSort, filter, onFilter, stats, shown, total }: QueueControlsProps) {
   const filtered = filter.reason !== 'all' || filter.agent !== 'all';
   return (
-    <div className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-4 p-4 sm:p-5">
       <div role="group" aria-label="Sort and filter frozen commission" className="grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-muted">
           Sort by
@@ -57,7 +58,7 @@ export function QueueControls({ sort, onSort, filter, onFilter, stats, shown, to
           </select>
         </label>
       </div>
-      <p role="status" className="flex flex-wrap items-center gap-x-3 text-sm text-ink-muted">
+      <p role="status" className="flex min-h-11 flex-wrap items-center gap-x-3 border-t border-line pt-3 text-sm text-ink-muted">
         <span>
           Showing {shown} of {total} frozen {total === 1 ? 'commission' : 'commissions'}
         </span>
@@ -67,6 +68,6 @@ export function QueueControls({ sort, onSort, filter, onFilter, stats, shown, to
           </Button>
         ) : null}
       </p>
-    </div>
+    </Card>
   );
 }

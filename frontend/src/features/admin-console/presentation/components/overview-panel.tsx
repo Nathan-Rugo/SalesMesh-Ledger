@@ -1,23 +1,14 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { errorMessage } from '@/core/domain/app-error';
+import { Tile, TILE_MONEY } from '@/features/admin-oversight/presentation/components/queue-stats';
 import { formatNairobi } from '@/shared/domain/format-time';
 import { Button } from '@/shared/presentation/ui/button';
+import { Card } from '@/shared/presentation/ui/card';
 import { Icon } from '@/shared/presentation/ui/icon';
 import { Money } from '@/shared/presentation/ui/money';
 import { busiestDay, percent, type DayDecisions, type Overview } from '../../domain/entities/admin-console';
 import { useOverview } from '../state/use-overview';
-
-function Tile({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-line bg-surface p-4">
-      <dt className="text-[13px] font-medium text-ink-muted">{label}</dt>
-      <dd className="text-[1.6rem] leading-tight font-bold tracking-tight text-ink tabular-nums">{children}</dd>
-      {note ? <p className="text-[13px] text-ink-muted">{note}</p> : null}
-    </div>
-  );
-}
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -33,32 +24,40 @@ function DayBars({ byDay }: { byDay: readonly DayDecisions[] }) {
   const tallest = busiestDay(byDay);
   return (
     <div>
-      <ul aria-label="Decisions per day" className="flex h-32 items-end gap-2">
-        {byDay.map((d) => {
-          const total = d.clear + d.quarantine + d.review;
-          const day = formatNairobi(`${d.date}T12:00:00+03:00`, 'date');
-          return (
-            <li
-              key={d.date}
-              className="flex h-full flex-1 flex-col justify-end"
-              aria-label={`${day}: ${d.clear} clear, ${d.quarantine} quarantine, ${d.review} review`}
-              title={`${day}: ${total} decisions`}
-            >
-              <div className="flex flex-col-reverse overflow-hidden rounded-t-md" style={{ height: `${(total / tallest) * 100}%` }}>
-                {SEGMENTS.map((s) => (d[s.key] > 0 ? <div key={s.key} className={s.bar} style={{ flexGrow: d[s.key], flexBasis: 0 }} /> : null))}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      <ol aria-hidden className="mt-1 flex gap-2">
+      <div className="relative">
+        {/* Quarter gridlines behind the bars; decorative, kept outside the list. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col justify-between">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} className={i === 4 ? 'border-t border-line-strong' : 'border-t border-dashed border-line'} />
+          ))}
+        </div>
+        <ul aria-label="Decisions per day" className="relative flex h-48 items-end gap-2 sm:gap-4">
+          {byDay.map((d) => {
+            const total = d.clear + d.quarantine + d.review;
+            const day = formatNairobi(`${d.date}T12:00:00+03:00`, 'date');
+            return (
+              <li
+                key={d.date}
+                className="flex h-full flex-1 flex-col justify-end"
+                aria-label={`${day}: ${d.clear} clear, ${d.quarantine} quarantine, ${d.review} review`}
+                title={`${day}: ${total} decisions`}
+              >
+                <div className="mx-auto flex w-full max-w-14 flex-col-reverse gap-px overflow-hidden rounded-t-lg" style={{ height: `${(total / tallest) * 100}%` }}>
+                  {SEGMENTS.map((s) => (d[s.key] > 0 ? <div key={s.key} className={s.bar} style={{ flexGrow: d[s.key], flexBasis: 0 }} /> : null))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <ol aria-hidden className="mt-2 flex gap-2 sm:gap-4">
         {byDay.map((d) => (
-          <li key={d.date} className="flex-1 text-center text-[13px] text-ink-muted tabular-nums">
+          <li key={d.date} className="sm-figure flex-1 text-center text-[13px] text-ink-muted">
             {Number(d.date.slice(8))}
           </li>
         ))}
       </ol>
-      <ul aria-label="Colour key" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-muted">
+      <ul aria-label="Colour key" className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-muted">
         {SEGMENTS.map((s) => (
           <li key={s.key} className="flex items-center gap-1.5">
             <span aria-hidden className={`size-2.5 rounded-sm ${s.bar}`} />
@@ -73,44 +72,46 @@ function DayBars({ byDay }: { byDay: readonly DayDecisions[] }) {
 function Figures({ o }: { o: Overview }) {
   const w = o.decisions.window;
   return (
-    <div className="flex flex-col gap-4">
-      <dl aria-label="Last 7 days at a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="flex flex-col gap-3">
+      <dl aria-label="Last 7 days at a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Tile label="Agents" note={`${o.agents.activated} activated, ${o.agents.disabled} disabled`}>
           {o.agents.total}
         </Tile>
         <Tile label="Transactions today">
           {o.transactions.today.count}
-          <span className="mt-1 block text-[15px] font-normal">
-            <Money cents={o.transactions.today.cents} className="text-[15px]" />
+          <span className="mt-2 block text-[14px] font-normal text-ink-muted">
+            <Money cents={o.transactions.today.cents} className="text-[14px]" />
           </span>
         </Tile>
         <Tile label="Transactions, 7 days">
           {o.transactions.window.count}
-          <span className="mt-1 block text-[15px] font-normal">
-            <Money cents={o.transactions.window.cents} className="text-[15px]" />
+          <span className="mt-2 block text-[14px] font-normal text-ink-muted">
+            <Money cents={o.transactions.window.cents} className="text-[14px]" />
           </span>
         </Tile>
         <Tile label="Average risk (7 days)" note="Higher means riskier">
           {percent(o.avgRisk)}
         </Tile>
         <Tile label="Held in escrow" note={plural(o.escrow.held.count, 'commission', 'commissions')}>
-          <Money cents={o.escrow.held.cents} className="text-[1.6rem]" />
+          <Money cents={o.escrow.held.cents} className={TILE_MONEY} />
         </Tile>
         <Tile label="Quarantined value" note={plural(o.escrow.quarantined.count, 'commission', 'commissions')}>
-          <Money cents={o.escrow.quarantined.cents} className="text-[1.6rem]" />
+          <Money cents={o.escrow.quarantined.cents} className={TILE_MONEY} />
         </Tile>
       </dl>
-      <section aria-labelledby="decisions-7d" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
-        <h3 id="decisions-7d" className="text-[15px] font-bold text-ink">
-          Decisions by outcome, last {o.windowDays} days
-        </h3>
-        <p className="text-[15px] text-ink">
-          <span className="font-semibold">{w.clear}</span> clear · <span className="font-semibold">{w.quarantine}</span> quarantined ·{' '}
-          <span className="font-semibold">{w.review}</span> for review
-          {w.failSafe > 0 ? <span className="text-ink-muted"> ({w.failSafe} by fail-safe, counted above)</span> : null}
-        </p>
-        <DayBars byDay={o.decisions.byDay} />
-      </section>
+      <Card className="p-5 sm:p-6">
+        <section aria-labelledby="decisions-7d" className="flex flex-col gap-4">
+          <h3 id="decisions-7d" className="text-[15px] font-semibold text-ink">
+            Decisions by outcome, last {o.windowDays} days
+          </h3>
+          <p className="text-[15px] text-ink-muted">
+            <span className="font-semibold">{w.clear}</span> clear · <span className="font-semibold">{w.quarantine}</span> quarantined ·{' '}
+            <span className="font-semibold">{w.review}</span> for review
+            {w.failSafe > 0 ? <span className="text-ink-muted"> ({w.failSafe} by fail-safe, counted above)</span> : null}
+          </p>
+          <DayBars byDay={o.decisions.byDay} />
+        </section>
+      </Card>
     </div>
   );
 }
@@ -121,10 +122,10 @@ export function OverviewPanel() {
   return (
     <section aria-labelledby="overview-h" className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="overview-h" className="text-lg font-bold tracking-[-0.01em] text-ink">
+        <h2 id="overview-h" className="sm-h2">
           Last 7 days
         </h2>
-        {data ? <span className="text-[13px] text-ink-muted">Updated {formatNairobi(data.generatedAt, 'time')}</span> : null}
+        {data ? <span className="sm-figure text-[13px] text-ink-muted">Updated {formatNairobi(data.generatedAt, 'time')}</span> : null}
       </div>
       {!loaded || (!data && error?.kind === 'unauthenticated') ? (
         <div role="status" aria-label="Loading the overview" className="h-40 animate-pulse rounded-2xl bg-inset" />

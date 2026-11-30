@@ -14,7 +14,7 @@ export function TrustMeter({ rating, className }: { rating: number; className?: 
     <div className={cn('flex flex-col gap-1.5', className)}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[15px] font-semibold text-ink">{trustLabel(rating)}</span>
-        <span className="font-mono text-[15px] text-ink tabular-nums">{pct}%</span>
+        <span className="sm-figure text-[15px] text-ink">{pct}%</span>
       </div>
       <div
         role="meter"
@@ -67,5 +67,10 @@ export function ProfileCard({ profile, trust, statementLink = false }: { profile
  */
 export function DashboardProfileCard() {
   const { data } = useAgentProfile();
-  return data ? <ProfileCard profile={data.profile} trust={data.trust} statementLink /> : null;
+  // Rises in once when the profile first arrives; later refreshes keep this node mounted.
+  return data ? (
+    <div className="sm-enter-self">
+      <ProfileCard profile={data.profile} trust={data.trust} statementLink />
+    </div>
+  ) : null;
 }

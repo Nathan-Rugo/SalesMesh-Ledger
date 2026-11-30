@@ -18,13 +18,24 @@ const AMOUNT_HINT = `Whole shillings, 1 to ${STK_MAX_AMOUNT.toLocaleString('en-K
 
 /** The agent's "Request payment" screen: form → (duplicate confirm) → live status slip. */
 export function CollectView() {
+  return (
+    // The landing hero's dotted stage stays mounted; each slip inside rises in once when its phase begins (polls re-render in place).
+    <div className="sm-stage p-3 sm:p-8">
+      <div className="mx-auto w-full max-w-md">
+        <CollectPhaseSlip />
+      </div>
+    </div>
+  );
+}
+
+function CollectPhaseSlip() {
   const s = useCollect();
   const { phase } = s;
   if (phase.kind === 'tracking') return <StatusSlip phase={phase} onCheckAgain={s.checkAgain} onNew={s.newRequest} onTryAgain={s.tryAgain} />;
   if (phase.kind === 'duplicate') {
     return (
-      <Receipt className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold text-ink">Prompt again?</h2>
+      <Receipt className="sm-enter-self flex flex-col gap-4 pt-6 sm:px-7">
+        <h2 className="text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] text-ink">Prompt again?</h2>
         <p className="text-[15px] text-ink">You asked this customer for the same amount less than a minute ago. If they did not get that prompt, send a new one.</p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button block onClick={() => void s.confirmDuplicate()}>
@@ -85,7 +96,7 @@ function RequestForm({
   }
 
   return (
-    <Receipt className="flex flex-col gap-4">
+    <Receipt className="sm-enter-self flex flex-col gap-4 pt-6 sm:px-7">
       <ReceiptEyebrow>Ask a customer to pay by M-Pesa</ReceiptEyebrow>
       {error?.kind === 'unavailable' ? <UnreachableBanner onRetry={onRetry} busy={sending} /> : null}
       {alert ? <FormAlert>{alert}</FormAlert> : null}
@@ -118,6 +129,7 @@ function RequestForm({
           )}
         </Button>
       </form>
+      <ReceiptRule className="my-0" />
       <p className="text-sm text-ink-muted">The customer gets an M-Pesa prompt on their phone and confirms with their own PIN.</p>
     </Receipt>
   );
@@ -158,10 +170,10 @@ function StatusSlip({
   const copy = statusCopy(request);
   const retryable = request.status === 'FAILED' || request.status === 'REJECTED';
   return (
-    <Receipt className="flex flex-col gap-4">
+    <Receipt className="sm-enter-self flex flex-col gap-4 pt-6 sm:px-7">
       <div className="flex items-start justify-between gap-3">
         <div role="status" aria-live="polite" className="flex flex-col gap-1">
-          <h2 className="text-xl font-bold text-ink">{waiting ? 'Still waiting' : copy.title}</h2>
+          <h2 className="text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{waiting ? 'Still waiting' : copy.title}</h2>
           <p className="text-[15px] text-ink">{waiting ? 'No answer after 3 minutes. Check again, or ask the customer.' : copy.body}</p>
           {stale && open ? <p className="text-sm text-ink-muted">Can&rsquo;t reach SalesMesh right now; still trying.</p> : null}
         </div>

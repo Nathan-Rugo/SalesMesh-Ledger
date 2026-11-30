@@ -45,7 +45,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const isActive = (href: string) => pathname === href || (href !== home && pathname.startsWith(`${href}/`));
 
   return (
-    <div data-shell={area} className="min-h-dvh bg-canvas text-ink">
+    <div data-shell={area} className="sm-backdrop min-h-dvh bg-canvas text-ink">
       <RoleGuard role={shell.role} fallback={<ShellSkeleton />}>
         <a
           href="#main"
@@ -54,11 +54,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         {/* Desktop rail */}
-        <nav aria-label="Main" className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-canvas px-3 py-5 md:flex">
+        <nav aria-label="Main" className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface/60 px-3 py-5 backdrop-blur-md md:flex">
           <div className="px-3 pb-6">
             <Logo />
-            <p className="mt-3 text-[15px] leading-tight font-semibold text-ink">{ORG_NAME}</p>
-            <p className="mt-0.5 text-[13px] font-medium text-ink-muted">{shell.label}</p>
+            <p className="mt-4 text-[15px] leading-tight font-semibold text-ink">{ORG_NAME}</p>
+            <p className="mt-1 text-[13px] font-medium text-ink-muted">{shell.label}</p>
+            <hr aria-hidden className="rule-dashed mt-5 mb-0" />
           </div>
           <ul className="flex flex-1 flex-col gap-1">
             {shell.nav.map((item) => (
@@ -67,10 +68,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   href={item.href}
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   className={cn(
-                    'press flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold',
+                    'press flex min-h-11 items-center gap-3 rounded-xl border px-3 text-[15px] font-semibold',
+                    // Active = a printed slip: paper, accent edge, accent icon (never colour alone).
                     isActive(item.href)
-                      ? 'sm-surface border border-line bg-surface text-ink shadow-[inset_3px_0_0_var(--sm-accent)]'
-                      : 'text-ink-muted hover:bg-inset hover:text-ink'
+                      ? 'sm-surface border-line bg-surface text-ink shadow-[inset_3px_0_0_var(--sm-accent),var(--sm-shadow-1)] [&_svg]:text-accent'
+                      : 'border-transparent text-ink-muted hover:border-line hover:bg-surface/70 hover:text-ink'
                   )}
                 >
                   <Icon name={item.icon} />
@@ -83,21 +85,24 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </nav>
 
         {/* Mobile header */}
-        <header className="flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 md:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-canvas/85 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 backdrop-blur-md md:hidden">
           <Logo />
-          <span className="text-[13px] font-medium text-ink-muted">{shell.label}</span>
+          <span className="rounded-full border border-line bg-surface/70 px-2.5 py-0.5 text-[13px] font-medium text-ink-muted">{shell.label}</span>
         </header>
 
         <div className="md:pl-60">
           <EnvironmentBanner />
-          <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:px-10 md:pt-10 md:pb-12">{children}</main>
+          <main
+            id="main"
+            tabIndex={-1}
+            className={cn('mx-auto px-4 pt-5 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:px-10 md:pt-12 md:pb-16', area === 'admin' ? 'max-w-6xl' : 'max-w-4xl')}
+          >
+            {children}
+          </main>
         </div>
 
         {/* Mobile bottom tab bar */}
-        <nav
-          aria-label="Main"
-          className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-        >
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
           <ul className="mx-auto flex max-w-md items-stretch justify-around px-2">
             {shell.nav.map((item) => (
               <li key={item.href} className="flex-1">
@@ -107,7 +112,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   className={cn(
                     'press relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-center text-xs leading-tight font-semibold',
                     // Active = colour plus a printed tab on top (never colour alone).
-                    isActive(item.href) ? 'text-link before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-b-full before:bg-accent' : 'text-ink-muted'
+                    isActive(item.href)
+                      ? 'text-link before:absolute before:top-0 before:h-[3px] before:w-8 before:rounded-b-full before:bg-accent'
+                      : 'text-ink-muted hover:text-ink'
                   )}
                 >
                   <Icon name={item.icon} />

@@ -1,2 +1,109 @@
 @import 'tailwindcss';
 @import '../shared/presentation/theme/theme.css';
+
+/* ---------- Dashboard visual layer (see shared/presentation/ui/DASHBOARD_STYLE.md) ---------- */
+
+/* The counter the slips sit on: the landing stage's dot grid plus a faint M-Pesa glow, both fading
+   out by ~28rem so long tables read on a plain canvas. Host must be `isolate` so the fixed layer
+   paints above its own background and below its content. Follows the shell theme (light / night). */
+@utility sm-backdrop {
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(ellipse 55% 38% at 60% -6%, color-mix(in oklab, var(--sm-beam) 13%, transparent), transparent 72%),
+      radial-gradient(var(--sm-line-strong) 1px, transparent 1.3px);
+    background-size:
+      100% 100%,
+      18px 18px;
+    mask-image: linear-gradient(to bottom, #000 0, rgb(0 0 0 / 0.35) 14rem, transparent 28rem);
+    opacity: 0.55;
+  }
+}
+
+/* Inset stage (the landing hero frame): a dotted well that frames one key slip or figure. */
+@utility sm-stage {
+  border-radius: 1.5rem;
+  border: 1px solid var(--sm-line);
+  background-color: var(--sm-inset);
+  background-image: radial-gradient(var(--sm-line-strong) 1px, transparent 1.3px);
+  background-size: 18px 18px;
+}
+
+/* Small printed label above a figure (landing "Built on" style): mono, tracked, muted. */
+@utility sm-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sm-ink-muted);
+}
+
+/* Section heading inside a page (one step below PageHeader). */
+@utility sm-h2 {
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--sm-ink);
+}
+
+/* Mono tabular figure for counts, percentages, codes and hashes (Money handles currency). */
+@utility sm-figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Entrance on MOUNT only. CSS animations run once when the element is inserted, so a 15 s poll that
+   re-renders in place never replays them. Put it on a wrapper that stays mounted across refreshes.
+   `sm-enter` staggers its direct children; `sm-enter-self` animates just the element. */
+@keyframes sm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@utility sm-enter {
+  & > * {
+    animation: sm-rise 520ms var(--ease-out-quint) both;
+  }
+  & > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  & > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  & > :nth-child(5) {
+    animation-delay: 240ms;
+  }
+  & > :nth-child(6) {
+    animation-delay: 300ms;
+  }
+  & > :nth-child(n + 7) {
+    animation-delay: 340ms;
+  }
+}
+@utility sm-enter-self {
+  animation: sm-rise 520ms var(--ease-out-quint) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The global rule shortens durations but not delays; drop the entrance entirely so nothing waits hidden. */
+  .sm-enter > *,
+  .sm-enter-self {
+    animation: none !important;
+  }
+}

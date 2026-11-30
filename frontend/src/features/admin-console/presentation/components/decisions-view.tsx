@@ -9,7 +9,8 @@ import { formatNairobi, nairobiDay } from '@/shared/domain/format-time';
 import { Button } from '@/shared/presentation/ui/button';
 import { Icon } from '@/shared/presentation/ui/icon';
 import { Money } from '@/shared/presentation/ui/money';
-import { Receipt, ReceiptEmpty } from '@/shared/presentation/ui/receipt';
+import { Card } from '@/shared/presentation/ui/card';
+import { ReceiptEmpty } from '@/shared/presentation/ui/receipt';
 import { StatusPill } from '@/shared/presentation/ui/status-pill';
 import {
   DECISION_LABEL,
@@ -44,9 +45,9 @@ function Pill({ tone, children }: { tone: string; children: ReactNode }) {
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col">
+    <div className="flex min-w-0 flex-col gap-0.5">
       <dt className="text-[13px] text-ink-muted">{label}</dt>
-      <dd className="font-mono text-[14px] text-ink tabular-nums">{children}</dd>
+      <dd className="sm-figure truncate text-[14px] text-ink">{children}</dd>
     </div>
   );
 }
@@ -60,22 +61,22 @@ function EscrowPill({ status }: { status: string }) {
 
 function DecisionRow({ e }: { e: DecisionEntry }) {
   return (
-    <li className="flex flex-col gap-2 py-4">
+    <li className="flex flex-col gap-2.5 px-4 py-4 transition-colors hover:bg-inset/60 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Pill tone={DECISION_TONE[e.decision]}>{DECISION_LABEL[e.decision]}</Pill>
           {e.failSafe ? <Pill tone={NEUTRAL}>Fail-safe</Pill> : null}
           {e.rescore ? <Pill tone={NEUTRAL}>Re-score</Pill> : null}
-          <span className="text-[13px] text-ink-muted tabular-nums">{formatNairobi(e.evaluatedAt)}</span>
+          <span className="sm-figure text-[13px] text-ink-muted">{formatNairobi(e.evaluatedAt)}</span>
         </div>
-        <Money cents={e.amountCents} className="text-[15px]" />
+        <Money cents={e.amountCents} className="text-[16px] font-semibold" />
       </div>
       <p className="text-[15px] text-ink">
         <span className="font-mono font-semibold">{e.agentCode ?? 'No code'}</span> <span className="text-ink-muted">{e.agentName}</span>
         <span className="text-ink-muted"> · </span>
         <span className="font-mono">{e.receipt}</span>
       </p>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-xl bg-inset px-4 py-3 sm:grid-cols-4">
         <Fact label="Decided by">{layerLabel(e)}</Fact>
         <Fact label="Isolation score">{score(e.isoScore)}</Fact>
         <Fact label="Fraud probability">{percent(e.xgbProb)}</Fact>
@@ -125,7 +126,7 @@ function DecisionList({ filter, log }: { filter: DecisionFilter; log: DecisionsS
     );
   }
   return (
-    <div className="flex flex-col gap-4">
+    <div className="sm-enter flex flex-col gap-4">
       {stale ? (
         <p role="status" className="flex items-center gap-2 rounded-xl border border-escrow-hold-border bg-escrow-hold-bg p-3 text-sm font-medium text-escrow-hold-ink">
           <Icon name="offline" className="size-4 shrink-0" />
@@ -144,13 +145,13 @@ function DecisionList({ filter, log }: { filter: DecisionFilter; log: DecisionsS
           Refresh
         </Button>
       </div>
-      <Receipt>
+      <Card className="overflow-hidden p-0">
         <ul aria-label="Decisions" className="divide-y divide-line">
           {rows.map((e) => (
             <DecisionRow key={e.id} e={e} />
           ))}
         </ul>
-      </Receipt>
+      </Card>
       {moreError ? (
         <p role="alert" className="text-sm text-danger">
           {errorMessage(moreError)}
@@ -199,50 +200,52 @@ export function DecisionsView() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div role="group" aria-label="Filter decisions" className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-        <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-muted">
-          Decision
-          <select className={FIELD} value={filter.decision} onChange={(e) => setFilter((f) => ({ ...f, decision: e.target.value as DecisionOutcome | 'all' }))}>
-            <option value="all">All decisions</option>
-            {DECISION_OUTCOMES.map((d) => (
-              <option key={d} value={d}>
-                {DECISION_LABEL[d]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <form onSubmit={applyAgent} className="flex flex-col gap-1 text-[13px] font-semibold text-ink-muted">
-          <label htmlFor="decision-agent">Agent code</label>
-          <div className="flex gap-2">
-            <input
-              id="decision-agent"
-              type="search"
-              className={FIELD}
-              value={agentText}
-              placeholder="For example AG101"
-              maxLength={12}
-              aria-invalid={agentInvalid || undefined}
-              onChange={(e) => setAgentText(e.target.value)}
-            />
-            <Button type="submit" variant="secondary" disabled={agentInvalid}>
-              Filter
+    <div className="sm-enter flex flex-col gap-6">
+      <Card className="p-4 sm:p-5">
+        <div role="group" aria-label="Filter decisions" className="grid items-start gap-3 sm:grid-cols-[1fr_1fr] lg:grid-cols-[1fr_1.4fr_auto]">
+          <label className="flex flex-col gap-1 text-[13px] font-semibold text-ink-muted">
+            Decision
+            <select className={FIELD} value={filter.decision} onChange={(e) => setFilter((f) => ({ ...f, decision: e.target.value as DecisionOutcome | 'all' }))}>
+              <option value="all">All decisions</option>
+              {DECISION_OUTCOMES.map((d) => (
+                <option key={d} value={d}>
+                  {DECISION_LABEL[d]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <form onSubmit={applyAgent} className="flex flex-col gap-1 text-[13px] font-semibold text-ink-muted">
+            <label htmlFor="decision-agent">Agent code</label>
+            <div className="flex gap-2">
+              <input
+                id="decision-agent"
+                type="search"
+                className={FIELD}
+                value={agentText}
+                placeholder="For example AG101"
+                maxLength={12}
+                aria-invalid={agentInvalid || undefined}
+                onChange={(e) => setAgentText(e.target.value)}
+              />
+              <Button type="submit" variant="secondary" disabled={agentInvalid}>
+                Filter
+              </Button>
+            </div>
+            {agentInvalid ? <span className="font-normal text-danger">Use letters, digits and hyphens, up to 12 characters.</span> : null}
+          </form>
+          <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-1 lg:self-end">
+            {hasFilter(filter) ? (
+              <Button variant="ghost" onClick={clear}>
+                Clear filters
+              </Button>
+            ) : null}
+            <Button variant="secondary" loading={exporting} onClick={() => void exportCsv()}>
+              <Icon name="download" className="size-4" />
+              Export CSV
             </Button>
           </div>
-          {agentInvalid ? <span className="font-normal text-danger">Use letters, digits and hyphens, up to 12 characters.</span> : null}
-        </form>
-        <div className="flex gap-2">
-          {hasFilter(filter) ? (
-            <Button variant="ghost" onClick={clear}>
-              Clear filters
-            </Button>
-          ) : null}
-          <Button variant="secondary" loading={exporting} onClick={() => void exportCsv()}>
-            <Icon name="download" className="size-4" />
-            Export CSV
-          </Button>
         </div>
-      </div>
+      </Card>
       {exportError ? (
         <p role="alert" className="text-sm text-danger">
           {exportError}
