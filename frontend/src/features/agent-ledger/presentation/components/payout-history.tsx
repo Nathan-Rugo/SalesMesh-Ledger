@@ -12,14 +12,14 @@ const when = (ms: number) => formatNairobi(ms);
 export function PayoutHistory({ payouts }: { payouts: readonly Payout[] }) {
   if (payouts.length === 0) return <PayoutsEmptyState />;
   return (
-    <ol className="flex flex-col gap-6" aria-label="Payout history">
+    <ol className="mx-auto flex w-full max-w-xl flex-col gap-6" aria-label="Payout history">
       {payouts.map((p) => (
         <li key={p.id}>
-          <Receipt>
+          <Receipt className="sm:px-7">
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-2">
                 <ReceiptEyebrow>M-Pesa payout</ReceiptEyebrow>
-                <Money cents={p.amountCents} className="text-[1.75rem] leading-none" />
+                <Money cents={p.amountCents} className="text-[1.75rem] leading-none tracking-tight sm:text-[2rem]" />
               </div>
               {p.status === 'PAID' ? <ClearedSeal size="sm" /> : null}
             </div>
@@ -40,7 +40,9 @@ export function PayoutHistory({ payouts }: { payouts: readonly Payout[] }) {
               ) : null}
             </dl>
             {p.status === 'FAILED' ? <p className="mt-3 text-sm text-ink-muted">Nothing was deducted. The amount is back in your balance.</p> : null}
-            {p.status === 'UNRESOLVED' ? <p className="mt-3 text-sm text-ink-muted">M-Pesa hasn&rsquo;t confirmed this one. Support is checking it; it is never sent twice.</p> : null}
+            {p.status === 'UNRESOLVED' ? (
+              <p className="mt-3 text-sm text-ink-muted">M-Pesa hasn&rsquo;t confirmed this one. Support is checking it; it is never sent twice.</p>
+            ) : null}
           </Receipt>
         </li>
       ))}

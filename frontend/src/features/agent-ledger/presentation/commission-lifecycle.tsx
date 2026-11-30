@@ -12,8 +12,8 @@ const LIFECYCLE: ReadonlyArray<{ status: EscrowStatus; text: string }> = [
 /** How commission moves: shown on the agent home before the first sale. */
 export function CommissionLifecycle() {
   return (
-    <section aria-labelledby="lifecycle-heading" className="flex flex-col gap-3">
-      <h2 id="lifecycle-heading" className="text-lg font-bold tracking-[-0.01em] text-ink">
+    <section aria-labelledby="lifecycle-heading" className="flex flex-col gap-4">
+      <h2 id="lifecycle-heading" className="sm-h2">
         How your commission moves
       </h2>
       <Receipt torn="none" className="rounded-2xl">

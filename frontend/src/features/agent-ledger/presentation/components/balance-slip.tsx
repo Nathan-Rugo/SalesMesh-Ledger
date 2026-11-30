@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/shared/presentation/ui/cn';
 import { Money } from '@/shared/presentation/ui/money';
 import { Receipt, ReceiptEyebrow, ReceiptRow, ReceiptRule } from '@/shared/presentation/ui/receipt';
 import { openPayout, type LedgerSnapshot, type PayoutStatus } from '../../domain/entities/ledger';
@@ -12,13 +13,13 @@ export const PAYOUT_STATUS_LABEL: Record<PayoutStatus, string> = {
 };
 
 /** Claimable balance slip: what is clear now, what is still held, and a payout in flight. */
-export function BalanceSlip({ snapshot, children }: { snapshot: LedgerSnapshot; children?: ReactNode }) {
+export function BalanceSlip({ snapshot, children, className }: { snapshot: LedgerSnapshot; children?: ReactNode; className?: string }) {
   const open = openPayout(snapshot);
   const { balance } = snapshot;
   return (
-    <Receipt>
+    <Receipt className={cn('pt-6 pb-7 sm:px-7', className)}>
       <ReceiptEyebrow>Available to pay out</ReceiptEyebrow>
-      <Money cents={balance.cents} roll className="mt-3 text-[2.5rem] leading-none" />
+      <Money cents={balance.cents} roll className="mt-3 text-[2.5rem] leading-none tracking-tight sm:text-[3.25rem]" />
       <ReceiptRule />
       <dl>
         <ReceiptRow label={`In escrow${snapshot.pendingCount ? ` (${snapshot.pendingCount})` : ''}`}>

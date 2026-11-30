@@ -30,9 +30,9 @@ const Loading = () => <div role="status" aria-label="Loading the agent" classNam
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-label={title}>
-      <Receipt>
-        <ReceiptEyebrow>{title}</ReceiptEyebrow>
+    <section aria-label={title} className="min-w-0">
+      <Receipt className="sm:px-7 sm:py-6">
+        <ReceiptEyebrow className="sm-label">{title}</ReceiptEyebrow>
         <ReceiptRule className="mt-3" />
         {children}
       </Receipt>
@@ -43,7 +43,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Profile({ d }: { d: AgentDetail }) {
   return (
     <Section title="Profile">
-      <h2 className="mb-2 text-xl font-bold tracking-[-0.01em] text-ink">{d.name}</h2>
+      <h2 className="mb-2 text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{d.name}</h2>
       <div className="mb-3 flex flex-wrap gap-2">
         {d.disabled ? <Badge tone="off">Disabled</Badge> : null}
         <Badge tone={d.activated ? 'ok' : 'wait'}>{d.activated ? 'Activated' : 'Not activated'}</Badge>
@@ -149,7 +149,7 @@ function Scores({ r }: { r: AgentDecisionRow }) {
 
 function DecisionItem({ r }: { r: AgentDecisionRow }) {
   return (
-    <li className="flex flex-col gap-1.5 py-3">
+    <li className="flex flex-col gap-1.5 py-3.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <Badge tone={DECISION_TONE[r.decision]}>{DECISION_LABEL[r.decision]}</Badge>
         {r.rescore ? <span className="text-[13px] font-semibold text-ink-muted">Re-check</span> : null}
@@ -220,7 +220,7 @@ export function AgentDetailView({ code }: { code: string }) {
     );
   }
   return (
-    <div className="flex flex-col gap-6">
+    <div className="sm-enter flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink />
         <button type="button" onClick={() => void refresh()} className={buttonClasses('secondary')}>
@@ -233,7 +233,7 @@ export function AgentDetailView({ code }: { code: string }) {
           Can&rsquo;t reach SalesMesh. Showing the last update.
         </p>
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Profile d={data} />
         <Trust d={data} />
         <Commission d={data} />
