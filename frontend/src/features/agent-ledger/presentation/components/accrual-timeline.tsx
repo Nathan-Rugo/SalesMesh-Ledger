@@ -24,8 +24,8 @@ export function AccrualTimeline({ accruals, pendingCount }: { accruals: readonly
   const now = useNow(holding > 0);
   const more = pendingCount - holding;
   return (
-    <section aria-labelledby="timeline-heading" className="flex flex-col gap-3">
-      <h2 id="timeline-heading" className="text-lg font-bold tracking-[-0.01em] text-ink">
+    <section aria-labelledby="timeline-heading" className="flex flex-col gap-4">
+      <h2 id="timeline-heading" className="sm-h2">
         On its way to your balance
       </h2>
       <Receipt torn="none" className="rounded-2xl">
@@ -46,7 +46,7 @@ export function AccrualTimeline({ accruals, pendingCount }: { accruals: readonly
                       {left > 0 ? (
                         <>
                           Clears in{' '}
-                          <time dateTime={new Date(a.releaseDueAt).toISOString()} className="font-mono text-ink tabular-nums">
+                          <time dateTime={new Date(a.releaseDueAt).toISOString()} className="sm-figure text-ink">
                             {formatHold(left)}
                           </time>
                         </>

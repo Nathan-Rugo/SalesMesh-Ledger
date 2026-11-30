@@ -25,12 +25,13 @@ const TILES: ReadonlyArray<{ key: keyof AgentSummary; label: string }> = [
 
 function SummaryTiles({ summary }: { summary: AgentSummary }) {
   return (
-    <dl aria-label="Commission summary" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {TILES.map((t) => (
-        <Card key={t.key} className="flex flex-col gap-1 p-4">
-          <dt className="text-[13px] font-medium text-ink-muted">{t.label}</dt>
+    <dl aria-label="Commission summary" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* The lifetime total leads as one wide tile; the four parts sit 2 x 2 on a phone and in one row from sm. */}
+      {TILES.map((t, i) => (
+        <Card key={t.key} className={i === 0 ? 'col-span-2 flex flex-col gap-2 p-5 sm:col-span-4 sm:p-6' : 'flex flex-col gap-2 p-4 sm:p-5'}>
+          <dt className="sm-label">{t.label}</dt>
           <dd>
-            <Money cents={summary[t.key]} className="text-lg" />
+            <Money cents={summary[t.key]} className={i === 0 ? 'text-3xl leading-none tracking-tight sm:text-[2.5rem]' : 'text-lg'} />
           </dd>
         </Card>
       ))}
@@ -44,7 +45,7 @@ function Line({ line, now }: { line: StatementLine; now: number }) {
     <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-col items-start gap-1">
         <Money cents={line.amountCents} className="text-lg" />
-        <p className="font-mono text-[13px] text-ink-muted">{line.receipt}</p>
+        <p className="sm-figure text-[13px] text-ink-muted">{line.receipt}</p>
         <time dateTime={new Date(line.at).toISOString()} className="text-sm text-ink-muted">
           {formatNairobi(line.at)}
         </time>
@@ -114,7 +115,8 @@ export function StatementView() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
+    // sm-enter: mounts once with the first data; refreshes re-render in place, so nothing replays.
+    <div className="sm-enter flex flex-col gap-6">
       {stale ? (
         <p role="status" className="flex items-center gap-2 rounded-xl border border-escrow-hold-border bg-escrow-hold-bg p-3 text-sm font-medium text-escrow-hold-ink">
           <Icon name="offline" className="size-4 shrink-0" />
@@ -123,9 +125,9 @@ export function StatementView() {
       ) : null}
       <ProfileCard profile={data.profile} trust={data.trust} />
       <SummaryTiles summary={data.summary} />
-      <section aria-labelledby="statement-heading" className="flex flex-col gap-3">
+      <section aria-labelledby="statement-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="statement-heading" className="text-lg font-bold tracking-[-0.01em] text-ink">
+          <h2 id="statement-heading" className="sm-h2">
             Latest payments
           </h2>
           <Button variant="secondary" loading={exporting} disabled={stale} onClick={() => void exportCsv()}>

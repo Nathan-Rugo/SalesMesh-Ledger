@@ -22,8 +22,8 @@ export function AccountPanel() {
   const [changing, setChanging] = useState(false);
   if (!session) return null; // the role guard renders this only for a resolved session
   return (
-    <>
-      <Receipt className="max-w-xl">
+    <div className="flex flex-col gap-6">
+      <Receipt className="sm-enter-self max-w-xl sm:px-7">
         <ReceiptEyebrow>Signed in</ReceiptEyebrow>
         <dl className="mt-3">
           <ReceiptRow label="Role">{ROLE_LABEL[session.user.role]}</ReceiptRow>
@@ -49,6 +49,6 @@ export function AccountPanel() {
         <SignOutButton className="px-3" />
       </Receipt>
       {session.user.role === 'SALES_AGENT' ? <AccountTrustHistory /> : null}
-    </>
+    </div>
   );
 }

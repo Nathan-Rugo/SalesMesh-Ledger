@@ -22,7 +22,7 @@ const loadErrorMessage = (e: AppError | null): string =>
 function Skeleton() {
   return (
     <div role="status" aria-label="Loading your ledger" className="flex flex-col gap-6">
-      <div className="h-44 animate-pulse rounded-2xl bg-inset" />
+      <div className="h-56 animate-pulse rounded-3xl bg-inset" />
       <div className="h-28 animate-pulse rounded-2xl bg-inset" />
     </div>
   );
@@ -46,8 +46,9 @@ function LedgerFrame({ ledger, children }: { ledger: LedgerState; children: (s: 
       </ReceiptEmpty>
     );
   }
+  // sm-enter: this wrapper mounts once with the first snapshot; the 15 s refresh re-renders in place, so nothing replays.
   return (
-    <div className="flex flex-col gap-8">
+    <div className="sm-enter flex flex-col gap-6">
       {stale ? (
         <p role="status" className="flex items-center gap-2 rounded-xl border border-escrow-hold-border bg-escrow-hold-bg p-3 text-sm font-medium text-escrow-hold-ink">
           <Icon name="offline" className="size-4 shrink-0" />
@@ -63,7 +64,7 @@ function LedgerFrame({ ledger, children }: { ledger: LedgerState; children: (s: 
 export function AgentDashboard() {
   const ledger = useLedger();
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {/* Fetches on its own and renders nothing until (and unless) /agents/me answers: the ledger below never waits for it. */}
       <DashboardProfileCard />
       <LedgerFrame ledger={ledger}>
@@ -71,9 +72,12 @@ export function AgentDashboard() {
           const fresh = s.balance.cents === 0 && s.accruals.length === 0 && s.payouts.length === 0;
           return (
             <>
-              <BalanceSlip snapshot={s}>
-                <PayoutButton snapshot={s} offline={offline} onChanged={ledger.refresh} />
-              </BalanceSlip>
+              {/* The landing hero's dotted stage: the balance is the one figure this page spotlights. */}
+              <div className="sm-stage p-3 sm:p-8">
+                <BalanceSlip snapshot={s} className="mx-auto max-w-xl">
+                  <PayoutButton snapshot={s} offline={offline} onChanged={ledger.refresh} />
+                </BalanceSlip>
+              </div>
               {!s.destination || s.destinationChanging ? <PayoutLineCard snapshot={s} offline={offline} onChanged={ledger.refresh} /> : null}
               {s.accruals.length > 0 ? <AccrualTimeline accruals={s.accruals} pendingCount={s.pendingCount} /> : null}
               {fresh ? <CommissionLifecycle /> : null}

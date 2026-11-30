@@ -1,18 +1,20 @@
 'use client';
 
 import { formatNairobi } from '@/shared/domain/format-time';
-import { Receipt, ReceiptEyebrow } from '@/shared/presentation/ui/receipt';
+import { cn } from '@/shared/presentation/ui/cn';
+import { Receipt, ReceiptEyebrow, ReceiptRule } from '@/shared/presentation/ui/receipt';
 import { causeText, signedDelta, type AgentTrust } from '../../domain/entities/agent-profile';
 import { useAgentProfile } from '../state/use-agent-profile';
 import { TrustMeter } from './profile-card';
 
 /** The rating and why it moved, newest first: plain causes, signed deltas, Nairobi time. */
-export function TrustHistory({ trust }: { trust: AgentTrust }) {
+export function TrustHistory({ trust, className }: { trust: AgentTrust; className?: string }) {
   return (
-    <Receipt className="mt-6 max-w-xl" aria-label="Your trust rating">
+    <Receipt className={cn('max-w-xl', className)} aria-label="Your trust rating">
       <ReceiptEyebrow>Your trust rating</ReceiptEyebrow>
       <TrustMeter rating={trust.rating} className="mt-3" />
-      <h2 className="mt-5 text-[15px] font-semibold text-ink">What changed it</h2>
+      <ReceiptRule />
+      <h2 className="text-[15px] font-semibold text-ink">What changed it</h2>
       {trust.history.length === 0 ? (
         <p className="mt-2 text-sm text-ink-muted">Nothing yet. Your rating moves as your held payments clear.</p>
       ) : (
@@ -25,7 +27,7 @@ export function TrustHistory({ trust }: { trust: AgentTrust }) {
                   {formatNairobi(e.at)}
                 </time>
               </div>
-              <p className="shrink-0 text-right font-mono text-[15px] text-ink tabular-nums">
+              <p className="sm-figure shrink-0 text-right text-[15px] text-ink">
                 {signedDelta(e.delta)}
                 <span className="block text-sm text-ink-muted">now {Math.round(e.newRating * 100)}%</span>
               </p>
@@ -40,5 +42,5 @@ export function TrustHistory({ trust }: { trust: AgentTrust }) {
 /** For the agent's account page. Silent when the profile can't be fetched: the account slip works without it. */
 export function AccountTrustHistory() {
   const { data } = useAgentProfile();
-  return data ? <TrustHistory trust={data.trust} /> : null;
+  return data ? <TrustHistory trust={data.trust} className="sm-enter-self" /> : null;
 }

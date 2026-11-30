@@ -52,7 +52,7 @@ export function PayoutLineCard({ snapshot, offline, onChanged }: { snapshot: Led
   return (
     <Receipt aria-labelledby="line-heading">
       <ReceiptEyebrow>Payout line · M-Pesa</ReceiptEyebrow>
-      <h2 id="line-heading" className="mt-2 text-xl font-bold tracking-[-0.01em] text-ink">
+      <h2 id="line-heading" className="sm-h2 mt-2">
         Verify my M-Pesa line
       </h2>
       <ReceiptRule />
@@ -69,22 +69,19 @@ export function PayoutLineCard({ snapshot, offline, onChanged }: { snapshot: Led
         ) : null}
         {pending ? (
           <p className="text-ink">
-            Verification sent to <span className="font-mono tabular-nums">{pending.msisdn}</span>. Watch for a small M-Pesa payment on your
-            phone; claims open once it confirms.
+            Verification sent to <span className="font-mono tabular-nums">{pending.msisdn}</span>. Watch for a small M-Pesa payment on your phone; claims open once it confirms.
           </p>
         ) : null}
         {cooling ? (
           <p className="text-ink">
             Your new number <span className="font-mono tabular-nums">{cooling.msisdn}</span> becomes your payout line on{' '}
-            {cooling.coolingOffUntil ? <time dateTime={new Date(cooling.coolingOffUntil).toISOString()}>{when(cooling.coolingOffUntil)}</time> : 'soon'}.
-            This wait protects you from SIM-swap fraud.
+            {cooling.coolingOffUntil ? <time dateTime={new Date(cooling.coolingOffUntil).toISOString()}>{when(cooling.coolingOffUntil)}</time> : 'soon'}. This wait protects you
+            from SIM-swap fraud.
           </p>
         ) : null}
         {lines !== null && !pending && !cooling ? (
           <>
-            <p className="text-ink-muted">
-              Payouts go only to your own registered number. We send a small payment to check the line is yours, then you can claim.
-            </p>
+            <p className="text-ink-muted">Payouts go only to your own registered number. We send a small payment to check the line is yours, then you can claim.</p>
             {rejected ? <p className="text-ink-muted">The last check didn&rsquo;t go through. You can try again.</p> : null}
             {verifying ? (
               <PinConfirm

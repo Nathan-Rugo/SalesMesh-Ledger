@@ -28,15 +28,15 @@ function Pill({ tone, children }: { tone: keyof typeof TONES; children: ReactNod
 const onOff = (v: boolean) => <Pill tone={v ? 'ok' : 'off'}>{v ? 'On' : 'Off'}</Pill>;
 const num = (n: number) => n.toLocaleString('en-KE');
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({ id, title, children, className }: { id: string; title: string; children: ReactNode; className?: string }) {
   return (
-    <Receipt role="region" aria-labelledby={id}>
+    <Receipt role="region" aria-labelledby={id} className={`min-w-0 sm:px-7 sm:py-6 ${className ?? ''}`}>
       <ReceiptEyebrow>
-        <span id={id} className="text-[15px] font-semibold text-ink">
+        <span id={id} className="sm-h2">
           {title}
         </span>
       </ReceiptEyebrow>
-      <ReceiptRule className="mt-2" />
+      <ReceiptRule className="mt-3" />
       {children}
     </Receipt>
   );
@@ -65,7 +65,7 @@ function Environment({ s }: { s: SystemInfo }) {
 function ModelSection({ m }: { m: ModelCard | null }) {
   if (!m) {
     return (
-      <Section id="sys-model" title="Model card">
+      <Section id="sys-model" title="Model card" className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <p role="status" className="text-[15px] font-semibold text-ink">
           Model service not reachable
         </p>
@@ -74,7 +74,7 @@ function ModelSection({ m }: { m: ModelCard | null }) {
     );
   }
   return (
-    <Section id="sys-model" title="Model card">
+    <Section id="sys-model" title="Model card" className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
       <dl>
         <ReceiptRow label="Version">{m.version}</ReceiptRow>
         <ReceiptRow label="Status">
@@ -180,9 +180,12 @@ export function SystemView() {
           Can&apos;t reach the gateway. Showing the reading from {formatNairobi(data.generatedAt)}.
         </p>
       ) : null}
-      <Environment s={data} />
-      <ModelSection m={data.model} />
-      <LedgerSection l={data.ledger} />
+      {/* Desktop: environment and ledger stacked left, the model card spanning both on the right; DOM order unchanged. */}
+      <div className="sm-enter grid items-start gap-6 lg:grid-cols-2">
+        <Environment s={data} />
+        <ModelSection m={data.model} />
+        <LedgerSection l={data.ledger} />
+      </div>
     </div>
   );
 }
